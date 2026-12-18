@@ -1,0 +1,80 @@
+# Putting Two Years Later online
+
+The app is one Node process with a SQLite database on disk. It needs three things from a host:
+**one always-on machine**, **a persistent disk** mounted at `/data`, and **HTTPS** in front.
+The `Dockerfile` builds everything; no other services are needed.
+
+Run a single machine. SQLite lives on that machine's disk, so two machines would each have their own data.
+One small machine handles tens of thousands of users.
+
+## What you need to set up (only you can do these)
+
+1. **A domain**, e.g. `twoyearslater.app`.
+2. **An email service** for sign-in codes. Either:
+   - **Resend** (resend.com): add your domain, add the DNS records it shows you, create an API key.
+   - **Postmark** (postmarkapp.com): create a server, add your domain as a sender signature (DNS records), copy the Server API token.
+
+   Then send from an address on that domain, e.g. `Two Years Later <codes@twoyearslater.app>`.
+3. **A host** with a persistent disk: Fly.io, Railway, Render, or any server with Docker.
+
+## Settings
+
+All settings are environment variables. `.env.example` lists them. The required ones on the live site:
+
+| Variable | Example |
+|---|---|
+| `BASE_URL` | `https://twoyearslater.app` |
+| `EMAIL_PROVIDER` | `resend` or `postmark` |
+| `EMAIL_API_KEY` | from the email service (keep it secret) |
+| `EMAIL_FROM` | `Two Years Later <codes@twoyearslater.app>` |
+| `VAPID_SUBJECT` | `mailto:you@twoyearslater.app` |
+| `TRUST_PROXY` | `1` on Fly.io, Railway and Render |
+
+If any of these are missing or wrong, the app refuses to start and says which one, rather than running half-broken.
+Sample data is off on the live site unless you set `DEMO_MODE=1`.
+
+## Fly.io
+
+```
+fly launch --no-deploy --copy-config   # after copying fly.toml.example to fly.toml and editing app/region
+fly volumes create tyl_data --size 1
+fly secrets set BASE_URL=https://twoyearslater.app EMAIL_PROVIDER=resend EMAIL_API_KEY=... EMAIL_FROM="Two Years Later <codes@twoyearslater.app>" VAPID_SUBJECT=mailto:you@twoyearslater.app
+fly deploy
+fly certs add twoyearslater.app        # then add the DNS records it prints
+```
+
+## Railway / Render
+
+Create a service from this folder (it uses the `Dockerfile`). Add a volume/disk mounted at `/data`.
+Add the settings above as environment variables. Set the health check path to `/healthz`.
+Keep the service always on (no sleeping on idle): notifications and backups run inside it.
+
+## Any server with Docker
+
+```
+docker build -t two-years-later .
+docker run -d --name tyl --restart unless-stopped -p 8080:8080 -v tyl_data:/data --env-file .env two-years-later
+```
+
+Put a reverse proxy with HTTPS in front (Caddy is the simplest: `twoyearslater.app { reverse_proxy localhost:8080 }`).
+
+## Moving your local data across (optional)
+
+Stop the app, then copy your local `data/` folder onto the server's `/data` disk before the first start.
+On a brand-new live site you'd usually start empty instead.
+
+## Backups
+
+- Every day the app writes `/data/backups/app-YYYY-MM-DD.db` and keeps the last 14 (`BACKUP_KEEP`).
+  It uses SQLite's online backup, so it's safe while people are using the app. `node scripts/backup.js` makes one now.
+- These protect against mistakes and corruption, but they sit on the same disk. Also turn on your host's
+  **volume snapshots** (Fly, Railway and Render all offer them), or copy `/data/backups` somewhere else regularly.
+- To restore: stop the app, replace `/data/app.db` with a backup file (and delete `app.db-wal` / `app.db-shm`), start it again.
+- Keep `/data/auth-secret` and `/data/vapid.json` with your backups. Losing `auth-secret` signs everyone out;
+  losing `vapid.json` means everyone has to turn notifications on again. Receipt photos are in `/data/receipts/`.
+
+## After the first deploy
+
+1. Open the site, sign in with your own email, and check the code arrives.
+2. Settings → turn on notifications → "Send a test". This is the real-browser push test postponed earlier.
+3. Check `/healthz` returns `{"ok":true}`.

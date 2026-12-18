@@ -1,0 +1,65 @@
+// The small Two-Year Card shown on shop pages and in the popup. Builds HTML from a lookup result;
+// everything from the server is escaped before it goes on the page.
+(() => {
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pct = (x) => (x == null ? '–' : `${Math.round(x * 100)}%`);
+  const oneIn = (x) => { if (!x) return 'none'; const n = Math.round(1 / x); return n <= 1 ? 'most' : `1 in ${n}`; };
+  const productUrl = (appUrl, id) => `${String(appUrl).replace(/\/+$/, '')}/#/product/${encodeURIComponent(id)}`;
+
+  globalThis.TYL_CARD_CSS = `
+    :host, .tyl { all: initial; }
+    .tyl { --bg:#ffffff; --ink:#15192b; --ink2:#545a6e; --line:#e4e0d8; --soft:#f5f3ef; --accent:#f0582a; --mint:#0a6b57; --warn:#b23a12; --sun:#fff3cc; --sunText:#7a5800;
+      font: 14px/1.45 -apple-system, "Segoe UI", system-ui, Roboto, Arial, sans-serif; color: var(--ink); display: block; }
+    @media (prefers-color-scheme: dark) { .tyl { --bg:#181b25; --ink:#f2f3f7; --ink2:#b4b8c6; --line:#2a2f3d; --soft:#222634; --accent:#ff7a4d; --mint:#7ee6cf; --warn:#ffab8c; --sun:#3a3014; --sunText:#ffe08a; } }
+    .tyl * { box-sizing: border-box; }
+    .box { background: var(--bg); border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .18); width: 300px; }
+    .head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .logo { width: 24px; height: 24px; border-radius: 8px; background: #15192b; color: #f5f3ef; display: grid; place-items: center; font-weight: 800; font-size: 11px; position: relative; flex: none; }
+    .logo::after { content: ""; position: absolute; right: -2px; top: -2px; width: 8px; height: 8px; border-radius: 50%; background: #f0582a; }
+    .brand { font-weight: 800; font-size: 13px; letter-spacing: -.01em; flex: 1; }
+    .x { border: 0; background: transparent; color: var(--ink2); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 8px; }
+    .x:hover { background: var(--soft); }
+    .name { font-weight: 700; font-size: 14px; margin: 0 0 8px; }
+    .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .n { background: var(--soft); border-radius: 12px; padding: 8px 4px; text-align: center; }
+    .n b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -.03em; }
+    .n span { font-size: 11px; color: var(--ink2); }
+    .good b { color: var(--mint); } .bad b { color: var(--warn); }
+    .meta { font-size: 12px; color: var(--ink2); margin: 0 0 10px; }
+    .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--sun); color: var(--sunText); margin-left: 4px; }
+    .warn { background: var(--sun); color: var(--sunText); border-radius: 12px; padding: 10px; font-size: 13px; margin-bottom: 10px; }
+    .go { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; font-weight: 800; border-radius: 12px; padding: 9px; font-size: 13px; }
+    .go:hover { filter: brightness(1.05); }
+    .muted { color: var(--ink2); font-size: 12px; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px 6px 6px; box-shadow: 0 6px 20px rgb(0 0 0 / .18); cursor: pointer; font: inherit; font-weight: 700; font-size: 13px; }
+    .pill:hover { border-color: var(--accent); }
+    .pill .score { color: var(--mint); font-weight: 800; }
+    .pill .score.new { color: var(--sunText); }
+  `;
+
+  // result: the server's { match, others, appUrl }. Returns null when there's nothing worth showing.
+  globalThis.TYL_cardHTML = function cardHTML(result, { closable = true } = {}) {
+    const m = result && result.match;
+    if (!m) return null;
+    const h = m.headline;
+    const head = `<div class="head"><span class="logo">2y</span><span class="brand">Two Years Later</span>${closable ? '<button class="x" data-close aria-label="Close">×</button>' : ''}</div>`;
+    const name = `<p class="name">${esc(m.name)}${m.sample ? '<span class="tag">sample data</span>' : ''}</p>`;
+    const body = h
+      ? `<div class="nums">
+          <div class="n good"><b>${pct(h.stillUsing)}</b><span>still use it</span></div>
+          <div class="n bad"><b>${oneIn(h.broke)}</b><span>major problem</span></div>
+          <div class="n"><b>${pct(h.rebuy)}</b><span>would buy again</span></div>
+        </div>
+        <p class="meta">From ${h.n} owners at ${esc(h.label)}. Not launch-week stars.</p>`
+      : `<div class="warn"><b>Too new to trust.</b> Not enough owners have had it long enough for honest numbers${m.owners ? ` (${m.owners} so far)` : ''}.</div>`;
+    return `${head}${name}${body}<a class="go" href="${esc(productUrl(result.appUrl, m.id))}" target="_blank" rel="noopener">See what owners say</a>`;
+  };
+
+  // The small, out-of-the-way version shown first on shop pages.
+  globalThis.TYL_pillHTML = function pillHTML(result) {
+    const m = result && result.match;
+    if (!m) return null;
+    const h = m.headline;
+    return `<span class="logo">2y</span>${h ? `<span class="score">${pct(h.rebuy)}</span> would buy again after ${esc(h.label)}` : '<span class="score new">Too new to trust</span>'}`;
+  };
+})();

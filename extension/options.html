@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Two Years Later settings</title>
+  <link rel="stylesheet" href="popup.css">
+  <style>body { width: auto; max-width: 460px; } label { display: block; font-weight: 700; margin: 12px 0 4px; } .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; } input[type=url] { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid rgb(128 128 128 / .4); background: transparent; color: inherit; }</style>
+</head>
+<body>
+  <h1 style="font-size:18px;margin:0 0 4px">Two Years Later</h1>
+  <p class="muted">The extension sends only the product's name to the address below, never the page address or anything about you.</p>
+  <form id="f">
+    <label for="appUrl">App address</label>
+    <input id="appUrl" type="url" required placeholder="https://your-app.example">
+    <label class="check"><input id="auto" type="checkbox"> Show the card by itself on supported shops. When off, it only checks when you click the toolbar button.</label>
+    <p class="row" style="margin-top:14px"><button type="submit">Save</button> <span id="msg" class="muted" role="status"></span></p>
+  </form>
+  <script src="options.js"></script>
+</body>
+</html>

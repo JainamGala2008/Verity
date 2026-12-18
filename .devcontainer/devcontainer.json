@@ -1,0 +1,9 @@
+{
+  "name": "Two Years Later",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "forwardPorts": [4173],
+  "portsAttributes": {
+    "4173": { "label": "Two Years Later", "onAutoForward": "openBrowser" }
+  },
+  "postAttachCommand": { "app": "npm start" }
+}

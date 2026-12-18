@@ -1,0 +1,85 @@
+{
+  "manifest_version": 3,
+  "name": "Two Years Later",
+  "short_name": "2 Years Later",
+  "version": "0.1.0",
+  "description": "While you shop: how a product holds up after a year or two, from the people who bought it.",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Two Years Later: how does this hold up?",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  },
+  "background": {
+    "service_worker": "background.js",
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.amazon.in/*",
+        "*://*.amazon.com/*",
+        "*://*.amazon.co.uk/*",
+        "*://*.flipkart.com/*",
+        "*://*.croma.com/*",
+        "*://*.reliancedigital.in/*",
+        "*://*.vijaysales.com/*",
+        "*://*.tatacliq.com/*",
+        "*://*.myntra.com/*",
+        "*://*.nykaa.com/*",
+        "*://*.ajio.com/*",
+        "*://*.ikea.com/*",
+        "*://*.pepperfry.com/*",
+        "*://*.urbanladder.com/*",
+        "*://*.wakefit.co/*",
+        "*://*.sleepycat.in/*",
+        "*://*.decathlon.in/*",
+        "*://*.bestbuy.com/*",
+        "*://*.walmart.com/*",
+        "*://*.target.com/*",
+        "*://*.currys.co.uk/*",
+        "*://*.argos.co.uk/*"
+      ],
+      "js": [
+        "extract.js",
+        "card.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "extension@two-years-later.invalid",
+      "strict_min_version": "121.0"
+    }
+  },
+  "host_permissions": [
+    "http://localhost:4173/*",
+    "http://127.0.0.1:4173/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ]
+}

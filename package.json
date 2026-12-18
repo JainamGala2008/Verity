@@ -1,0 +1,17 @@
+{
+  "name": "two-years-later",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reviews you can only write after you've lived with something: at 3 months, 1 year and 2 years.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "import-json": "node scripts/import-json.js",
+    "reset": "node -e \"require('fs').rmSync('data',{recursive:true,force:true})\"",
+    "backup": "node scripts/backup.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
