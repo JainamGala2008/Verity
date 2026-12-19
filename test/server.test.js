@@ -133,3 +133,40 @@ test('push scheduler sends through the database and records it', async () => {
     await s.app.close();
   }
 });
+
+test('one unusable push subscription never stops anyone else getting theirs', async () => {
+  const crypto = require('crypto');
+  const sent = [];
+  const logs = [];
+  const s = await start(tmpDir(), { log: (m) => logs.push(m), fetchImpl: async (url) => { sent.push(url); return { status: 201 }; } });
+  try {
+    const d = new Date();
+    let tz = d.getUTCHours() * 60 - 19 * 60;
+    if (tz < -840) tz += 1440;
+    if (tz > 840) tz -= 1440;
+    const realSub = (name) => {
+      const ua = crypto.createECDH('prime256v1');
+      ua.generateKeys();
+      return { endpoint: `https://fcm.googleapis.com/fcm/send/${name}`, keys: { p256dh: ua.getPublicKey('base64url'), auth: crypto.randomBytes(16).toString('base64url') } };
+    };
+    // First owner: a subscription with keys no browser could make, stored directly (as one
+    // saved before keys were checked would be).
+    await s.signIn('first@example.com');
+    await s.post('/items', { productId: 'foldone-14', pricePaid: 70000, purchasedAt: daysAgo(400) });
+    const firstId = s.app.repo.getUserByEmail('first@example.com').id;
+    const offCurve = Buffer.alloc(65, 7); offCurve[0] = 4;
+    s.app.repo.upsertSub(firstId, { endpoint: 'https://fcm.googleapis.com/fcm/send/broken', keys: { p256dh: offCurve.toString('base64url'), auth: crypto.randomBytes(16).toString('base64url') }, tzOffset: tz, createdAt: new Date().toISOString() });
+
+    const second = s.client();
+    await second.signIn('second@example.com');
+    await second.post('/items', { productId: 'foldone-14', pricePaid: 70000, purchasedAt: daysAgo(400) });
+    assert.equal((await second.post('/push/subscribe', { subscription: realSub('working'), tzOffset: tz })).status, 200);
+
+    await s.app.pushTick();
+    assert.deepStrictEqual(sent, ['https://fcm.googleapis.com/fcm/send/working']);
+    assert.equal(s.app.repo.listSubs(firstId).length, 0, 'the unusable subscription is removed');
+    assert.ok(logs.some((m) => /removed 1 subscription/.test(m)), logs.join('\n'));
+  } finally {
+    await s.app.close();
+  }
+});

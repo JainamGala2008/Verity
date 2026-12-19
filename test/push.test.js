@@ -161,3 +161,63 @@ test('send() posts an encrypted body with the right headers', async () => {
   const blocked = await wp.send({ ...sub, endpoint: 'https://evil.example/x' }, {}, { vapid: wp.loadOrCreateVapid(file), subject: 's' });
   assert.equal(blocked.ok, false);
 });
+
+// The worked example in RFC 8291 (section 5 and appendix A): fixed keys, salt and message, one
+// correct output. Matching it byte for byte means the encryption follows the standard exactly,
+// not just that it agrees with our own decrypt above.
+test('encryption matches the RFC 8291 example byte for byte', () => {
+  const B = (s) => Buffer.from(s.replace(/\s+/g, ''), 'base64url');
+  const sender = crypto.createECDH('prime256v1');
+  sender.setPrivateKey(B('yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw'));
+  assert.ok(sender.getPublicKey().equals(B('BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8')));
+  const sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/rfc', keys: { p256dh: 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', auth: 'BTBZMqHH6r4Tts7J_aSIgg' } };
+  const out = wp.encrypt('When I grow up, I want to be a watermelon', sub, { salt: B('DGv6ra1nlYgDCS1FRnbzlw'), senderKeys: sender });
+  const expected = B(`DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_y
+    l95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN`);
+  assert.strictEqual(out.toString('base64url'), expected.toString('base64url'));
+});
+
+test('a browser key that is not on the curve is refused when subscribing', () => {
+  const { sub } = fakeBrowser();
+  assert.ok(wp.validSubscription(sub));
+  const offCurve = Buffer.alloc(65, 7); offCurve[0] = 4; // right length and prefix, not a real point
+  assert.equal(wp.validSubscription({ ...sub, keys: { ...sub.keys, p256dh: wp.b64u(offCurve) } }), false);
+});
+
+test('send() never throws, and says why a message was not delivered', async () => {
+  const file = path.join(require('./tmp').makeTmp('verity-'), 'vapid.json');
+  const opts = (fetchImpl) => ({ vapid: wp.loadOrCreateVapid(file), subject: 'mailto:x@example.com', fetchImpl });
+  const { sub } = fakeBrowser();
+  const offCurve = Buffer.alloc(65, 7); offCurve[0] = 4;
+
+  // Bad keys (stored before keys were checked): reported and marked gone, so they're removed.
+  const bad = await wp.send({ ...sub, keys: { ...sub.keys, p256dh: wp.b64u(offCurve) } }, { title: 'x' }, opts(async () => ({ status: 201 })));
+  assert.deepStrictEqual([bad.ok, bad.gone], [false, true]);
+  assert.match(bad.error, /Unusable subscription keys/);
+
+  // The push service refuses the VAPID key: a hint, plus what the service said.
+  const refused = await wp.send(sub, { title: 'x' }, opts(async () => ({ status: 403, text: async () => 'the key in the authorization header does not match' })));
+  assert.deepStrictEqual([refused.ok, refused.gone, refused.status, refused.host], [false, false, 403, 'fcm.googleapis.com']);
+  assert.match(refused.error, /VAPID key.*does not match/);
+
+  // No network.
+  const offline = await wp.send(sub, { title: 'x' }, opts(async () => { throw new Error('getaddrinfo ENOTFOUND'); }));
+  assert.equal(offline.ok, false);
+  assert.match(offline.error, /could not reach the push service.*ENOTFOUND/);
+
+  // A message too large to send isn't the subscription's fault: it is kept.
+  const big = await wp.send(sub, { body: 'x'.repeat(5000) }, opts(async () => ({ status: 201 })));
+  assert.deepStrictEqual([big.ok, big.gone], [false, false]);
+});
+
+test('run() carries on past a browser that fails, and reports why', async () => {
+  const db = makeDb({ items: [laptop] });
+  db.pushSubs.push({ ...fakeBrowser('https://fcm.googleapis.com/fcm/send/broken').sub, tzOffset: -330 });
+  const r = await notify.run(db, NOW, 'me', async (sub) => {
+    if (sub.endpoint.endsWith('broken')) throw new Error('boom');
+    return { ok: true };
+  });
+  assert.equal(r.delivered, 1, 'the other browser still got it');
+  assert.equal(r.failures.length, 1);
+  assert.match(r.failures[0].error, /boom/);
+});

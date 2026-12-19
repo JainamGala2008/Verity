@@ -802,7 +802,7 @@ function createApp(options = {}) {
         repo.insertPushLog(ME, { key: `test:${Date.now()}`, at: new Date().toISOString(), test: true });
       });
       const delivered = results.filter((r) => r.ok).length;
-      if (!delivered) bad(`The push service didn't accept it (${results.map((r) => r.status || r.error).join(', ')})`);
+      if (!delivered) bad(`The push service didn't accept it: ${[...new Set(results.map((r) => r.error || `HTTP ${r.status}`))].join('; ')}`);
       return send(res, 200, { delivered });
     }
 
@@ -938,16 +938,23 @@ function createApp(options = {}) {
     repo.purgeViewsBefore(new Date(now() - 2 * DAY).toISOString().slice(0, 10));
     pushRunning = true;
     try {
+      // Each owner on their own: a problem with one never stops notifications for the rest.
       for (const userId of repo.usersWithSubs()) {
-        const r = await notify.run(notifyState(repo, userId, money), now(), userId, sendPush);
-        repo.tx(() => {
-          for (const ep of r.removedEndpoints) repo.deleteSub(userId, ep);
-          if (r.logged) repo.insertPushLog(userId, r.logged);
-        });
-        if (r.sent) log(`Push sent: ${r.key}`);
+        try {
+          const r = await notify.run(notifyState(repo, userId, money), now(), userId, sendPush);
+          repo.tx(() => {
+            for (const ep of r.removedEndpoints) repo.deleteSub(userId, ep);
+            if (r.logged) repo.insertPushLog(userId, r.logged);
+          });
+          if (r.sent) log(`Push sent: ${r.key}`);
+          if (r.removed) log(`Push: removed ${r.removed} subscription${r.removed === 1 ? '' : 's'} the push service says no longer exist`);
+          for (const f of r.failures) log(`Push not delivered${f.host ? ` via ${f.host}` : ''}${f.status ? ` (${f.status})` : ''}: ${f.error}`);
+        } catch (e) {
+          log(`Push failed for one account: ${e.message}`);
+        }
       }
     } catch (e) {
-      console.error('Push failed:', e.message);
+      log(`Push failed: ${e.message}`);
     } finally {
       pushRunning = false;
     }
