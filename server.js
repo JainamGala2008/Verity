@@ -107,6 +107,8 @@ function createApp(options = {}) {
     backupDir: backupDirOption,
     backupKeep = cfg.backupKeep,
     contactEmail = cfg.contactEmail,
+    // Shows sign-in codes on screen (demo only). Off when sample data is off or codes are really delivered.
+    showCodes = cfg.showCodes && demo && !sendCode,
   } = options;
   // Backups sit next to the data unless BACKUP_DIR says otherwise.
   const backupDir = backupDirOption || (options.dataDir ? path.join(dataDir, 'backups') : cfg.backupDir);
@@ -157,6 +159,7 @@ function createApp(options = {}) {
     log,
     secureCookies: baseUrl.startsWith('https://'),
     localUserId: LOCAL_USER,
+    showCodes: showCodes && demo, // never without sample data on
   });
   const ipOf = (req) => (trustProxy && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || '';
 
@@ -957,7 +960,7 @@ function createApp(options = {}) {
     return closing;
   }
 
-  return { server, repo, pushTick, backupTick, startScheduler, close, clearCache: changed, demo };
+  return { server, repo, pushTick, backupTick, startScheduler, close, clearCache: changed, demo, showCodes: showCodes && demo };
 }
 
 module.exports = { createApp };
@@ -973,7 +976,7 @@ if (require.main === module) {
   app.startScheduler();
   app.server.listen(cfg.port, () => {
     console.log(`Verity running at ${cfg.baseUrl || `http://localhost:${cfg.port}`}`);
-    console.log(`  sample data: ${app.demo ? 'on' : 'off'} · sign-in codes: ${cfg.email.provider || 'printed here'} · data: ${cfg.dataDir}`);
+    console.log(`  sample data: ${app.demo ? 'on' : 'off'} · sign-in codes: ${cfg.email.provider || 'printed here'}${app.showCodes ? ' and shown on screen (demo)' : ''} · data: ${cfg.dataDir}`);
   });
   // Hosts stop the app with SIGTERM when deploying: finish requests, then close the database cleanly.
   for (const sig of ['SIGTERM', 'SIGINT']) {

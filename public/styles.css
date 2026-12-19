@@ -958,3 +958,9 @@ details.set-row ul { margin: 8px 0 0; padding-left: 20px; }
 #grow textarea, #grow input:not([type=file]) { width: 100%; }
 .media.hasvid:not(.full) .m:last-child:nth-child(even) { grid-column: 1 / -1; }
 .media.hasvid:not(.full) .m:last-child:nth-child(even) img { aspect-ratio: 16 / 9; }
+
+/* Demo mode: the sign-in code shown on screen */
+.demo-code { background: var(--sun-soft); box-shadow: none; border: 1px dashed color-mix(in srgb, var(--sun-text) 45%, transparent); }
+.demo-code .tiny { color: var(--sun-text); font-weight: 700; }
+.demo-code .row { align-items: center; justify-content: space-between; margin-top: 6px; }
+.demo-digits { font: 800 1.9rem/1.1 var(--sans); letter-spacing: .18em; font-variant-numeric: tabular-nums; color: var(--ink); }

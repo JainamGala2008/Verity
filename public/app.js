@@ -1879,9 +1879,9 @@ function viewSignin(next) {
       const btn = f.querySelector('button');
       btn.disabled = true;
       try {
-        await api('/auth/start', { method: 'POST', body: { email } });
+        const r = await api('/auth/start', { method: 'POST', body: { email } });
         store.set('lastEmail', email);
-        codeStep();
+        codeStep('', r.demoCode);
       } catch (err) {
         btn.disabled = false;
         document.getElementById('err').textContent = err.message;
@@ -1889,10 +1889,12 @@ function viewSignin(next) {
     });
   };
 
-  const codeStep = (msg) => {
+  const codeStep = (msg, demoCode) => {
     $app.innerHTML = `
-      <h1>Check your email</h1>
-      <p class="muted">We sent a 6-digit code to <b>${esc(email)}</b>. It works for 10 minutes.</p>
+      <h1>${demoCode ? 'Enter your code' : 'Check your email'}</h1>
+      ${demoCode ? `<div class="card demo-code" role="status"><span class="tiny">Demo · email isn't set up, so your code is shown here</span>
+        <div class="row"><b class="demo-digits">${esc(demoCode)}</b><button class="btn sm" type="button" id="use-code">Use this code</button></div></div>`
+        : `<p class="muted">We sent a 6-digit code to <b>${esc(email)}</b>. It works for 10 minutes.</p>`}
       <form class="card" id="f-code" novalidate>
         <label class="field"><span>Code</span>
         <input id="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*" placeholder="123456"></label>
@@ -1924,10 +1926,11 @@ function viewSignin(next) {
       }
     };
     f.addEventListener('submit', (e) => { e.preventDefault(); submit(); });
+    document.getElementById('use-code')?.addEventListener('click', () => { input.value = demoCode; submit(); });
     // Submit as soon as six digits are typed or pasted.
     input.addEventListener('input', () => { if (input.value.replace(/\D/g, '').length === 6) submit(); });
     document.getElementById('resend').addEventListener('click', async () => {
-      try { await api('/auth/start', { method: 'POST', body: { email } }); codeStep(); toast('New code sent. The old one no longer works.'); }
+      try { const r = await api('/auth/start', { method: 'POST', body: { email } }); codeStep('', r.demoCode); toast(r.demoCode ? 'New code made. The old one no longer works.' : 'New code sent. The old one no longer works.'); }
       catch (err) { document.getElementById('err').textContent = err.message; }
     });
     document.getElementById('other').addEventListener('click', () => emailStep());
@@ -2135,10 +2138,11 @@ function bindEmailChange() {
     document.getElementById('email-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('new-email').value.trim();
-      try { await api('/auth/email/start', { method: 'POST', body: { email } }); }
+      let started;
+      try { started = await api('/auth/email/start', { method: 'POST', body: { email } }); }
       catch (err) { toast(err.message); return; }
       row.innerHTML = `<form class="set-row col" id="code-form">
-          <div class="set-txt"><b>Enter the code</b><span>Sent to ${esc(email)}. It works for 10 minutes.</span></div>
+          <div class="set-txt"><b>Enter the code</b><span>${started.demoCode ? `Demo · email isn't set up, so here it is: <b>${esc(started.demoCode)}</b>` : `Sent to ${esc(email)}. It works for 10 minutes.`}</span></div>
           <div class="set-inline"><input id="email-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="Code">
             <button class="btn sm" type="submit">Confirm</button><button class="btn sm secondary" type="button" id="code-cancel">Cancel</button></div>
         </form>`;
