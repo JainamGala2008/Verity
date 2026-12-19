@@ -11,6 +11,12 @@ const pct = (x) => (x == null ? '–' : `${Math.round(x * 100)}%`);
 // A 95% range from the server, e.g. "range 72–91%".
 const range = (r) => (r ? `range ${Math.round(r.low * 100)}–${Math.round(r.high * 100)}%` : '');
 const rupees = (n) => (n == null ? '–' : `₹${Math.round(n).toLocaleString('en-IN')}`);
+// Sample products' owners and numbers are made up. Wherever their numbers are shown, a
+// "Simulated" tag sits right next to them, so a screenshot or a cropped picture can't pass them
+// off as real data, especially for the real products in the demo (MacBook, Sony and so on).
+const SIM = '<span class="sim" title="Made-up numbers for the demo, not real owner data">Simulated</span>';
+const sim = (product) => (product && product.demo ? SIM : '');
+
 // The card's cost-per-use row. Durables: a range, since "most days" or "weekly" isn't a count.
 // Subscriptions: one figure, from the visits or days owners counted. Everyone who answered counts,
 // including owners who stopped using it.
@@ -723,20 +729,20 @@ async function viewShop() {
 
 function productCard({ product, owners, headline }) {
   return `<a class="pcard" href="#/product/${encodeURIComponent(product.id)}">
-    <div class="hero t-${esc(product.category)}">${catIcon(product.category)}<span class="chip">${pct(headline.rebuy)} would buy again</span></div>
-    <div class="bd"><b>${esc(product.name)}</b><span class="tiny">${pct(headline.stillUsing)} still use it · ${oneIn(headline.broke)} had a major problem · ${owners} owners at ${esc(headline.label)}</span></div>
+    <div class="hero t-${esc(product.category)}">${catIcon(product.category)}<span class="chip">${pct(headline.rebuy)} would buy again${sim(product)}</span></div>
+    <div class="bd"><b>${esc(product.name)}</b><span class="tiny">${sim(product)} ${pct(headline.stillUsing)} still use it · ${oneIn(headline.broke)} had a major problem · ${owners} owners at ${esc(headline.label)}</span></div>
   </a>`;
 }
 
 function productRow({ product, owners, headline, category: catLabel }) {
   return `<a class="prow" href="#/product/${encodeURIComponent(product.id)}">
     <div class="thumb t-${esc(product.category)}">${catIcon(product.category)}</div>
-    <div class="bd"><b>${esc(product.name)}</b><span class="tiny">${esc(catLabel)} · ${owners} owner${owners === 1 ? '' : 's'}${product.demo ? ' · sample' : ''}</span>
+    <div class="bd"><b>${esc(product.name)}</b><span class="tiny">${esc(catLabel)} · ${owners} owner${owners === 1 ? '' : 's'}</span>
       ${headline
-        ? `<div class="nums"><span><strong>${pct(headline.stillUsing)}</strong> still use it</span><span><strong>${oneIn(headline.broke)}</strong> major problem</span><span>at ${esc(headline.label)}</span></div>`
+        ? `<div class="nums">${sim(product)}<span><strong>${pct(headline.stillUsing)}</strong> still use it</span><span><strong>${oneIn(headline.broke)}</strong> major problem</span><span>at ${esc(headline.label)}</span></div>`
         : `<div class="nums"><span class="chip warn">Too new to trust</span></div>`}
     </div>
-    ${headline ? `<div class="score"><strong>${pct(headline.rebuy)}</strong><span>would buy again</span></div>` : ''}
+    ${headline ? `<div class="score"><strong>${pct(headline.rebuy)}</strong><span>would buy again</span>${sim(product)}</div>` : ''}
   </a>`;
 }
 
@@ -755,13 +761,14 @@ async function viewProduct(id) {
       <section class="phero t-${esc(product.category)}">
         ${catIcon(product.category, 'big')}
         <h1>${esc(product.name)}</h1>
-        <div class="sub">${esc(card.category.label)} · ${card.owners} owner${card.owners === 1 ? '' : 's'} tracked${product.demo ? ' · sample data' : ''}</div>
+        <div class="sub">${esc(card.category.label)} · ${card.owners} owner${card.owners === 1 ? '' : 's'} tracked</div>
+        ${product.demo ? `<p class="sim-note">${SIM} These owners and every number on this page are made up for the demo${card.info && card.info.real ? ', for a real product' : ''}. They are not real data.</p>` : ''}
       </section>`;
     if (card.info && card.info.real) {
       html += `
-        <details class="card basis">
-          <summary><span class="chip sky">${icon('info')}Real product</span> <b>What this demo is based on</b></summary>
-          <p class="small"><b>${esc(card.info.illustrative)}</b></p>
+        <details class="card basis" open>
+          <summary><span class="chip warn">${icon('info')}Simulated numbers</span> <b>What this demo is based on</b></summary>
+          <p class="small"><b>The product is real; its owners and their numbers are not. They are simulated for this demo, so don't use them to decide on a purchase. The problems owners run into follow public reports:</b></p>
           <p class="small">${esc(card.info.basedOn)}</p>
           <ul class="sources">${card.info.sources.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></li>`).join('')}</ul>
         </details>`;
@@ -781,9 +788,9 @@ async function viewProduct(id) {
             ${card.stats.map((x) => `<button data-cp="${x.id}" aria-pressed="${x.id === selected}" ${x.enough ? '' : 'disabled'} title="${x.enough ? '' : `Only ${x.n} answers so far`}">${esc(x.label)}</button>`).join('')}
           </div>
           <div class="verdict">
-            <div class="stat good"><div class="num">${pct(s.stillUsing)}</div><div class="lbl">still use it</div><div class="moe" title="95% range">${range(s.stillUsingRange)}</div></div>
-            <div class="stat bad"><div class="num">${oneIn(s.broke)}</div><div class="lbl">had a major problem</div><div class="moe" title="95% range">${pct(s.broke)} · ${range(s.brokeRange)}</div></div>
-            <div class="stat"><div class="num">${pct(s.rebuy)}</div><div class="lbl">would buy it again</div><div class="moe" title="95% range">${range(s.rebuyRange)}</div></div>
+            <div class="stat good">${sim(product)}<div class="num">${pct(s.stillUsing)}</div><div class="lbl">still use it</div><div class="moe" title="95% range">${range(s.stillUsingRange)}</div></div>
+            <div class="stat bad">${sim(product)}<div class="num">${oneIn(s.broke)}</div><div class="lbl">had a major problem</div><div class="moe" title="95% range">${pct(s.broke)} · ${range(s.brokeRange)}</div></div>
+            <div class="stat">${sim(product)}<div class="num">${pct(s.rebuy)}</div><div class="lbl">would buy it again</div><div class="moe" title="95% range">${range(s.rebuyRange)}</div></div>
           </div>
           <div class="facts">
             ${s.rebuyCheaper ? `<div class="fact"><span>Would only rebuy if it were cheaper</span><span>${pct(s.rebuyCheaper)}</span></div>` : ''}
@@ -805,9 +812,9 @@ async function viewProduct(id) {
       html += `<div class="card"><h3>Track record</h3>`;
       if (card.lineage) {
         const h = card.lineage.headline;
-        html += `<p class="small">Previous model, <a href="#/product/${encodeURIComponent(card.lineage.product.id)}">${esc(card.lineage.product.name)}</a>: ${h ? `<b>${pct(h.rebuy)}</b> would rebuy at ${esc(h.label)}, ${pct(h.broke)} had a major problem.` : 'not enough data either.'}</p>`;
+        html += `<p class="small">Previous model, <a href="#/product/${encodeURIComponent(card.lineage.product.id)}">${esc(card.lineage.product.name)}</a>: ${h ? `${sim(card.lineage.product)} <b>${pct(h.rebuy)}</b> would rebuy at ${esc(h.label)}, ${pct(h.broke)} had a major problem.` : 'not enough data either.'}</p>`;
       }
-      if (card.brand) html += `<p class="small mb0">Across ${card.brand.products} other ${esc(card.brand.name)} product${card.brand.products > 1 ? 's' : ''}: <b>${pct(card.brand.rebuy)}</b> of long-term owners would rebuy.</p>`;
+      if (card.brand) html += `<p class="small mb0">Across ${card.brand.products} other ${esc(card.brand.name)} product${card.brand.products > 1 ? 's' : ''}: ${sim(product)} <b>${pct(card.brand.rebuy)}</b> of long-term owners would rebuy.</p>`;
       html += `</div>`;
     }
     if (card.failures.parts.length) {
@@ -847,7 +854,7 @@ async function viewProduct(id) {
 
     html += `
       <div class="sticky-cta">
-        <div class="price"><b>${headline ? `${pct(headline.rebuy)} would buy again` : 'Too new to trust'}</b><span class="tiny">${headline ? `${headline.n} owners at ${esc(headline.label)}` : `${card.owners} owners so far`}</span></div>
+        <div class="price"><b>${headline ? `${pct(headline.rebuy)} would buy again${sim(product)}` : 'Too new to trust'}</b><span class="tiny">${headline ? `${headline.n} owners at ${esc(headline.label)}` : `${card.owners} owners so far`}</span></div>
         <a class="btn sm secondary" href="#ask" id="go-ask">${icon('question')}Ask</a>
         <a class="btn sm" href="#/add">I own this</a>
       </div></div></div>`;

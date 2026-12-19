@@ -413,6 +413,13 @@ main { max-width: 640px; margin: 0 auto; padding: 6px 16px 24px; outline: none; 
 .phero h1 { margin: 0 0 4px; color: inherit; max-width: 80%; }
 .phero .sub { font-size: .84rem; font-weight: 600; opacity: .85; }
 .verdict { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+/* "Simulated": next to every made-up number (sample products), so screenshots keep it. */
+.sim { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--sun-soft); color: var(--sun-text); font-size: .6rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; line-height: 1.5; white-space: nowrap; }
+.stat .sim { display: block; width: fit-content; margin: 0 auto 6px; }
+.prow .score .sim { display: block; width: fit-content; margin: 4px auto 0; }
+.prow .nums .sim { margin-left: 0; }
+.sim-note { font-size: .8rem; margin: 8px 0 0; color: var(--ink-2); }
+.sim-note .sim { margin: 0 6px 0 0; }
 .stat { background: var(--surface-2); border-radius: 16px; padding: 12px 10px; text-align: center; }
 .stat .num { font-size: 1.75rem; font-weight: 800; line-height: 1; letter-spacing: -.04em; }
 .stat .lbl { font-size: .76rem; color: var(--ink-2); margin-top: 6px; font-weight: 600; line-height: 1.25; }

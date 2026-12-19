@@ -15,7 +15,7 @@ Works in Chrome, Edge, Brave and other Chromium browsers, and Firefox 121+ (Mani
 3. **Firefox:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and choose `extension/manifest.json`.
 4. Open a product page on a supported shop, or click the toolbar button anywhere.
 
-With the sample data, try searching the popup for "Sitwell Ergo Chair" or "Kettlewise Air Fryer". Real shop pages won't match sample products, of course.
+With the sample data, try searching the popup for "Sitwell Ergo Chair" or "Kettlewise Air Fryer". The sample data includes 10 real products (MacBook, Sony WH-1000XM4 and others), so their real shop pages can match too. Their numbers are made up, so the pill and card mark them **Simulated** beside the numbers.
 
 ## Pointing it at the live app
 

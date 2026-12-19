@@ -27,6 +27,7 @@
     .good b { color: var(--mint); } .bad b { color: var(--warn); }
     .meta { font-size: 12px; color: var(--ink2); margin: 0 0 10px; }
     .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--sun); color: var(--sunText); margin-left: 4px; }
+    .n .tag { display: block; width: fit-content; margin: 4px auto 0; font-size: 10px; color: var(--sunText); text-transform: uppercase; letter-spacing: .04em; }
     .warn { background: var(--sun); color: var(--sunText); border-radius: 12px; padding: 10px; font-size: 13px; margin-bottom: 10px; }
     .go { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; font-weight: 800; border-radius: 12px; padding: 9px; font-size: 13px; }
     .go:hover { filter: brightness(1.05); }
@@ -43,14 +44,16 @@
     if (!m) return null;
     const h = m.headline;
     const head = `<div class="head"><span class="logo">V</span><span class="brand">Verity</span>${closable ? '<button class="x" data-close aria-label="Close">×</button>' : ''}</div>`;
-    const name = `<p class="name">${esc(m.name)}${m.sample ? '<span class="tag">sample data</span>' : ''}</p>`;
+    const name = `<p class="name">${esc(m.name)}</p>`;
+    // Sample data: made-up numbers, maybe for a real product on a real shop page. Say so beside them.
+    const sim = m.sample ? '<span class="tag">Simulated</span>' : '';
     const body = h
       ? `<div class="nums">
-          <div class="n good"><b>${pct(h.stillUsing)}</b><span>still use it</span></div>
-          <div class="n bad"><b>${oneIn(h.broke)}</b><span>major problem</span></div>
-          <div class="n"><b>${pct(h.rebuy)}</b><span>would buy again</span></div>
+          <div class="n good"><b>${pct(h.stillUsing)}</b><span>still use it</span>${sim}</div>
+          <div class="n bad"><b>${oneIn(h.broke)}</b><span>major problem</span>${sim}</div>
+          <div class="n"><b>${pct(h.rebuy)}</b><span>would buy again</span>${sim}</div>
         </div>
-        <p class="meta">From ${h.n} owners at ${esc(h.label)}. Not launch-week stars.</p>`
+        ${m.sample ? `<p class="meta"><b>Simulated:</b> these owners and numbers are made up for the Verity demo. They are not real data about this product.</p>` : `<p class="meta">From ${h.n} owners at ${esc(h.label)}. Not launch-week stars.</p>`}`
       : `<div class="warn"><b>Too new to trust.</b> Not enough owners have had it long enough for honest numbers${m.owners ? ` (${m.owners} so far)` : ''}.</div>`;
     return `${head}${name}${body}<a class="go" href="${esc(productUrl(result.appUrl, m.id))}" target="_blank" rel="noopener">See what owners say</a>`;
   };
@@ -60,6 +63,6 @@
     const m = result && result.match;
     if (!m) return null;
     const h = m.headline;
-    return `<span class="logo">V</span>${h ? `<span class="score">${pct(h.rebuy)}</span> would buy again after ${esc(h.label)}` : '<span class="score new">Too new to trust</span>'}`;
+    return `<span class="logo">V</span>${h ? `<span class="score">${pct(h.rebuy)}</span> would buy again after ${esc(h.label)}${m.sample ? ' <span class="tag">Simulated</span>' : ''}` : '<span class="score new">Too new to trust</span>'}`;
   };
 })();
