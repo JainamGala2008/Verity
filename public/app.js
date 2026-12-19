@@ -11,6 +11,24 @@ const pct = (x) => (x == null ? '–' : `${Math.round(x * 100)}%`);
 // A 95% range from the server, e.g. "range 72–91%".
 const range = (r) => (r ? `range ${Math.round(r.low * 100)}–${Math.round(r.high * 100)}%` : '');
 const rupees = (n) => (n == null ? '–' : `₹${Math.round(n).toLocaleString('en-IN')}`);
+// The card's cost-per-use row. Durables: a range, since "most days" or "weekly" isn't a count.
+// Subscriptions: one figure, from the visits or days owners counted. Everyone who answered counts,
+// including owners who stopped using it.
+function costPerUseFact(s) {
+  const unit = esc(s.costPerUseUnit);
+  if (s.costPerUseMostlyUnused) {
+    return `<div class="fact"><span>Cost per ${unit}</span><span>Most owners barely use it</span></div>`;
+  }
+  if (s.costPerUseRange) {
+    const { low, high } = s.costPerUseRange;
+    const value = low === high ? rupees(low) : `${rupees(low)}–${rupees(high)}`;
+    return `<div class="fact"><span>Cost per ${unit} so far, estimated from how often owners say they use it (including owners who stopped)</span><span class="nw">${value}</span></div>`;
+  }
+  if (s.costPerUse != null) {
+    return `<div class="fact"><span>Typical cost per ${unit}, from what owners counted last month (including owners who didn't go)</span><span>${rupees(s.costPerUse)}</span></div>`;
+  }
+  return '';
+}
 const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const fmtMonth = (iso) => new Date(iso).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
 const today = () => new Date().toISOString().slice(0, 10);
@@ -770,7 +788,7 @@ async function viewProduct(id) {
           <div class="facts">
             ${s.rebuyCheaper ? `<div class="fact"><span>Would only rebuy if it were cheaper</span><span>${pct(s.rebuyCheaper)}</span></div>` : ''}
             ${s.valueRatio != null ? `<div class="fact"><span>What owners say it's worth today, vs what they paid</span><span>${pct(s.valueRatio)}</span></div>` : ''}
-            ${s.costPerUse != null ? `<div class="fact"><span>Typical cost per ${esc(s.costPerUseUnit)} (owners still using it)</span><span>${rupees(s.costPerUse)}</span></div>` : ''}
+            ${costPerUseFact(s)}
             ${s.silentShare != null ? `<div class="fact"><span>Owners who stopped answering by ${esc(s.label)} (not counted above)</span><span>${pct(s.silentShare)}</span></div>` : ''}
           </div>
           <p class="tiny mt mb0">Based on ${s.n} owners at ${esc(s.label)}, ${s.verified} with a verified purchase (a receipt photo; their answers count double). Each range is where the real figure most likely sits (95% confidence).</p>

@@ -426,6 +426,7 @@ main { max-width: 640px; margin: 0 auto; padding: 6px 16px 24px; outline: none; 
 .facts { display: grid; gap: 8px; margin-top: 12px; }
 .fact { display: flex; justify-content: space-between; gap: 12px; font-size: .88rem; border-top: 1px dashed var(--line); padding-top: 8px; }
 .fact span:last-child { font-weight: 800; text-align: right; }
+.fact .nw { white-space: nowrap; } /* keeps a range like "₹270–₹590" on one line */
 .bar { margin: 10px 0; }
 .bar .bar-head { display: flex; justify-content: space-between; font-size: .86rem; gap: 10px; }
 .bar .track { height: 9px; background: var(--surface-2); border-radius: 6px; overflow: hidden; margin-top: 5px; }
