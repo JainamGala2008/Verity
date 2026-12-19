@@ -20,9 +20,12 @@ const run = (args, input) => JSON.parse(execFileSync(process.execPath, ['--expos
 const check = (src) => run(['--stdin'], src).problems;
 const show = (problems) => problems.map((p) => `\n  ${p.file || ''}:${p.line}  ${p.why ? `(${p.why}) ` : ''}${p.code}`).join('');
 
+// The app's own scripts, in the order the page loads them.
+const APP = require('./app-files').appScripts().map((f) => `public${f}`);
+
 // Scripts that run on the same page are read together, since they share helpers.
 const PAGES = [
-  ['the app', ['public/app.js']],
+  ['the app', APP],
   ['the email importer', ['public/email-import.js']],
   ['the extension on shop pages', ['extension/card.js', 'extension/content.js']],
   ['the extension popup', ['extension/card.js', 'extension/popup.js']],
@@ -38,7 +41,7 @@ for (const [name, files] of PAGES) {
 }
 
 test('the scan is really reading the app (not passing because it found nothing)', () => {
-  const r = run(['public/app.js']);
+  const r = run(APP);
   assert.ok(r.templates > 200, `only ${r.templates} HTML templates found`);
   assert.ok(r.values > 600, `only ${r.values} values found`);
   assert.ok(r.sinks > 40, `only ${r.sinks} innerHTML uses found`);
@@ -75,7 +78,7 @@ test("the scan doesn't flag safe code", () => {
 
 test('taking one esc() out of the real app is caught', () => {
   const fs = require('node:fs');
-  const src = fs.readFileSync(path.join(ROOT, 'public/app.js'), 'utf8');
+  const src = APP.map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
   const needle = '${esc(p.text)}';
   assert.ok(src.includes(needle), 'the owner-note line moved; pick another esc() for this test');
   const problems = check(src.replace(needle, '${p.text}'));

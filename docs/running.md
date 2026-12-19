@@ -52,6 +52,17 @@ lib/webpush.js       Web Push sender (VAPID signing, payload encryption)
 lib/notify.js        what to push, when (the "reasonable" rules)
 lib/reminders.js     return window / warranty / renewal reminders
 public/              the app (vanilla JS, no build step)
+public/js/           the app's scripts, one per part, loaded in order by index.html (and cached by sw.js):
+  core.js            shared state, formatting, escaping, the API client, colour themes
+  ui.js              icons, avatars, names, comments
+  feed.js            reviewers' profiles, owners' notes, Home, the add sheet
+  product.js         search and the product page
+  you.js             your profile, check-ins, Inbox, one note, answering a question
+  items.js           adding a purchase, one of your things
+  import.js          importing purchases from email
+  account.js         privacy page, deleting your account
+  settings.js        Settings, turning notifications on and off
+  main.js            router, top bar and bottom nav, start-up (loaded last)
 public/email-import.js  order-email parser (runs in the browser; also loadable in Node)
 extension/           the browser extension (Chrome, Edge, Firefox; Manifest V3)
 test/                tests (sign-in, fairness rules, going live, export and deletion, owners talking, extension lookup, settings, database, server end to end, email parser, push): node --test

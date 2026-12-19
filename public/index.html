@@ -27,6 +27,16 @@
   <nav class="tabbar" aria-label="Main"></nav>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="/email-import.js"></script>
-  <script src="/app.js"></script>
+  <!-- The app, one file per part, in this order (main.js last: it starts the app). Listed again in sw.js. -->
+  <script src="/js/core.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/feed.js"></script>
+  <script src="/js/product.js"></script>
+  <script src="/js/you.js"></script>
+  <script src="/js/items.js"></script>
+  <script src="/js/import.js"></script>
+  <script src="/js/account.js"></script>
+  <script src="/js/settings.js"></script>
+  <script src="/js/main.js"></script>
 </body>
 </html>

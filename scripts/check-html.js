@@ -21,7 +21,7 @@
 //
 // Run by test/html-safety.test.js. Uses Node's built-in JavaScript parser (acorn), which is only
 // reachable with --expose-internals, so the test starts this file that way:
-//   node --expose-internals scripts/check-html.js public/app.js
+//   node --expose-internals scripts/check-html.js public/js/core.js public/js/ui.js …   (the app: every file in public/js, in index.html order)
 
 const fs = require('fs');
 const acorn = require('internal/deps/acorn/acorn/dist/acorn');

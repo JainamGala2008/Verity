@@ -1,5 +1,5 @@
 // Caches the app shell so it opens offline. API calls always go to the network.
-const CACHE = 'verity-shell-v18';
+const CACHE = 'verity-shell-v19';
 
 // ---------- push notifications ----------
 self.addEventListener('push', (e) => {
@@ -25,7 +25,8 @@ self.addEventListener('notificationclick', (e) => {
     return self.clients.openWindow(url);
   }));
 });
-const SHELL = ['/', '/index.html', '/styles.css', '/app.js', '/email-import.js', '/icon.svg', '/manifest.webmanifest'];
+const APP = ['/js/core.js', '/js/ui.js', '/js/feed.js', '/js/product.js', '/js/you.js', '/js/items.js', '/js/import.js', '/js/account.js', '/js/settings.js', '/js/main.js']; // same order as index.html
+const SHELL = ['/', '/index.html', '/styles.css', ...APP, '/email-import.js', '/icon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
