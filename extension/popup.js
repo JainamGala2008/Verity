@@ -2,7 +2,7 @@
 // and lets you type a product name to look it up.
 const api = globalThis.browser || globalThis.chrome;
 const cardEl = document.getElementById('card');
-document.head.insertAdjacentHTML('beforeend', `<style>${TYL_CARD_CSS}</style>`);
+document.head.insertAdjacentHTML('beforeend', `<style>${VERITY_CARD_CSS}</style>`);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function show(result, asked) {
@@ -10,7 +10,7 @@ function show(result, asked) {
     cardEl.innerHTML = `<div class="warn">${esc(result.error)} <a href="#" data-settings>Check the app address in Settings.</a></div>`;
     return;
   }
-  const html = TYL_cardHTML(result, { closable: false });
+  const html = VERITY_cardHTML(result, { closable: false });
   if (html) { cardEl.innerHTML = html; return; }
   const others = (result && result.others) || [];
   cardEl.innerHTML = `<p class="muted">${asked ? `Nothing tracked matches <b>${esc(asked)}</b> yet.` : 'This page doesn’t look like a product we track yet.'}</p>${
@@ -27,7 +27,7 @@ async function checkThisPage() {
     const [tab] = await api.tabs.query({ active: true, currentWindow: true });
     if (!tab || !/^https?:/.test(tab.url || '')) { show(null); return; }
     await api.scripting.executeScript({ target: { tabId: tab.id }, files: ['extract.js'] });
-    const [{ result: found } = {}] = await api.scripting.executeScript({ target: { tabId: tab.id }, func: () => globalThis.TYL_extract({ loose: true }) });
+    const [{ result: found } = {}] = await api.scripting.executeScript({ target: { tabId: tab.id }, func: () => globalThis.VERITY_extract({ loose: true }) });
     if (!found) { show(null); return; }
     document.getElementById('q').value = found.title.slice(0, 80);
     const result = await api.runtime.sendMessage({ type: 'lookup', title: found.title });

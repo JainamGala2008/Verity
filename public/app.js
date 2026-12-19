@@ -1566,7 +1566,7 @@ async function postEditor(box, postId) {
 // ---------- Import from email ----------
 // Emails are read in this browser by email-import.js. Only rows the person ticks are sent to the server.
 async function viewImport() {
-  const E = window.TYLEmail;
+  const E = window.VerityEmail;
   const me = await refreshMe();
   const known = await api('/products');
 
@@ -1815,8 +1815,8 @@ function viewPrivacy() {
     <div class="card">
       <h3>Cookies</h3>
       <ul class="small">
-        <li><b>tyl_session</b> keeps you signed in, for 90 days from when you last used the app.</li>
-        <li><b>tyl_v</b> is a random id for your browser, only so a refresh isn't counted as another reader of a product. Who viewed what is kept for 2 days, then only the total stays.</li>
+        <li><b>verity_session</b> keeps you signed in, for 90 days from when you last used the app.</li>
+        <li><b>verity_v</b> is a random id for your browser, only so a refresh isn't counted as another reader of a product. Who viewed what is kept for 2 days, then only the total stays.</li>
       </ul>
     </div>
 

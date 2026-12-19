@@ -329,6 +329,6 @@
   }
 
   const api = { parseMessage, dedupe, scanMbox, looksLikeOrder, guessCategory, htmlToText, decodeWords, parseLooseDate };
-  root.TYLEmail = api;
+  root.VerityEmail = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

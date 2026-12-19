@@ -32,7 +32,7 @@ test("an import claiming to come from an email file isn't verified; a receipt ph
 });
 
 test('things already imported as "verified by email" are un-verified; receipts stay verified', () => {
-  const file = path.join(makeTmp('tyl-verif-'), 'app.db');
+  const file = path.join(makeTmp('verity-verif-'), 'app.db');
   let repo = openDb(file);
   repo.ensureUser('u1');
   const base = { userId: 'u1', productId: 'sitwell-ergo', pricePaid: 20000, purchasedAt: '2025-01-01T00:00:00.000Z', addedAt: '2025-01-02T00:00:00.000Z', source: 'email', status: 'owned' };

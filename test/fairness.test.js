@@ -68,7 +68,7 @@ test('a reader is counted once per product per day, however often they refresh',
   try {
     const anon = s.client();
     await anon.get('/auth/me'); // what the app does on load: the browser gets its id here
-    assert.ok(anon.jar.get('tyl_v'), 'browser id set on first visit');
+    assert.ok(anon.jar.get('verity_v'), 'browser id set on first visit');
     for (let i = 0; i < 4; i++) await anon.get('/products/kettlewise-af4');
     assert.equal(views(), 1);
 

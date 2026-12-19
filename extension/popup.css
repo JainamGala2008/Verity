@@ -1,6 +1,6 @@
 body { margin: 0; width: 330px; padding: 14px; font: 14px/1.45 -apple-system, "Segoe UI", system-ui, Roboto, Arial, sans-serif; background: #ffffff; color: #121a3d; }
 @media (prefers-color-scheme: dark) { body { background: #131a35; color: #eef2fb; } }
-.tyl .box { box-shadow: none; border: 0; padding: 0; width: auto; }
+.verity .box { box-shadow: none; border: 0; padding: 0; width: auto; }
 #card { min-height: 60px; }
 .search { margin-top: 14px; border-top: 1px solid rgb(128 128 128 / .25); padding-top: 12px; }
 .search label { display: block; margin-bottom: 6px; }

@@ -211,9 +211,9 @@ test('a made-up or tampered cookie is just "signed out"', async () => {
   const s = await start();
   const c = s.client();
   try {
-    c.cookie = 'tyl_session=' + 'A'.repeat(43);
+    c.cookie = 'verity_session=' + 'A'.repeat(43);
     assert.equal((await c.get('/me')).status, 401);
-    c.cookie = 'tyl_session=' + 'A'.repeat(500);
+    c.cookie = 'verity_session=' + 'A'.repeat(500);
     assert.equal((await c.get('/me')).status, 401);
   } finally {
     await s.app.close();

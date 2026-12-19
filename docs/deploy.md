@@ -37,7 +37,7 @@ Sample data is off on the live site unless you set `DEMO_MODE=1`.
 
 ```
 fly launch --no-deploy --copy-config   # after copying fly.toml.example to fly.toml and editing app/region
-fly volumes create tyl_data --size 1
+fly volumes create verity_data --size 1
 fly secrets set BASE_URL=https://yourdomain.com EMAIL_PROVIDER=resend EMAIL_API_KEY=... EMAIL_FROM="Verity <codes@yourdomain.com>" VAPID_SUBJECT=mailto:you@yourdomain.com
 fly deploy
 fly certs add yourdomain.com        # then add the DNS records it prints
@@ -53,7 +53,7 @@ Keep the service always on (no sleeping on idle): notifications and backups run 
 
 ```
 docker build -t verity .
-docker run -d --name tyl --restart unless-stopped -p 8080:8080 -v tyl_data:/data --env-file .env verity
+docker run -d --name verity --restart unless-stopped -p 8080:8080 -v verity_data:/data --env-file .env verity
 ```
 
 Put a reverse proxy with HTTPS in front (Caddy is the simplest: `yourdomain.com { reverse_proxy localhost:8080 }`).

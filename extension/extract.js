@@ -4,7 +4,7 @@
 // In automatic mode it only answers when the page clearly is one product's page (structured
 // product data, a known shop's title element, or og:type=product). From the popup, where you
 // asked, it also falls back to the page's main heading or title.
-globalThis.TYL_extract = function TYL_extract({ loose = false } = {}) {
+globalThis.VERITY_extract = function VERITY_extract({ loose = false } = {}) {
   const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 300);
 
   // 1. Structured product data (schema.org), which most shops publish for search engines.

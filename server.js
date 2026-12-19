@@ -298,9 +298,14 @@ function createApp(options = {}) {
     const session = auth.userFor(req);
     // A random id for this browser, only used so a refresh isn't counted as another reader.
     // Set on the first API call (the app makes several on load), long before any product is opened.
-    const browserId = (/(?:^|;\s*)tyl_v=([A-Za-z0-9_-]{16,40})(?:;|$)/.exec(req.headers.cookie || '') || [])[1];
+    // verity_v: was tyl_v (the app's old name). An old one keeps its id and moves to the new name.
+    const idIn = (name) => (new RegExp(`(?:^|;\\s*)${name}=([A-Za-z0-9_-]{16,40})(?:;|$)`).exec(req.headers.cookie || '') || [])[1];
+    const currentId = idIn('verity_v'), oldId = idIn('tyl_v');
+    const browserId = currentId || oldId;
+    const idCookie = (v, age) => `${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${baseUrl.startsWith('https://') ? '; Secure' : ''}`;
+    if (!currentId && oldId) res.appendHeader('Set-Cookie', [idCookie(`verity_v=${oldId}`, 400 * 86400), idCookie('tyl_v=', 0)]);
     if (!browserId && !session && parts[0] !== 'lookup') { // extension lookups get no cookie
-      res.appendHeader('Set-Cookie', `tyl_v=${crypto.randomBytes(16).toString('base64url')}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${400 * 86400}${baseUrl.startsWith('https://') ? '; Secure' : ''}`);
+      res.appendHeader('Set-Cookie', idCookie(`verity_v=${crypto.randomBytes(16).toString('base64url')}`, 400 * 86400));
     }
     if (session && session.setCookie) res.appendHeader('Set-Cookie', session.setCookie);
 

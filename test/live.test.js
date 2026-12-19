@@ -44,15 +44,15 @@ test('sign-in codes go out through Resend or Postmark', async () => {
   const calls = [];
   const fetchImpl = async (url, init) => { calls.push({ url, headers: init.headers, body: JSON.parse(init.body) }); return { status: 200 }; };
 
-  await apiSender({ provider: 'resend', apiKey: 're_x', from: 'TYL <c@x.example>' }, { fetchImpl })('ana@example.com', '123456');
+  await apiSender({ provider: 'resend', apiKey: 're_x', from: 'Verity <c@x.example>' }, { fetchImpl })('ana@example.com', '123456');
   assert.equal(calls[0].url, 'https://api.resend.com/emails');
   assert.equal(calls[0].headers.Authorization, 'Bearer re_x');
   assert.deepEqual(calls[0].body.to, ['ana@example.com']);
-  assert.equal(calls[0].body.from, 'TYL <c@x.example>');
+  assert.equal(calls[0].body.from, 'Verity <c@x.example>');
   assert.match(calls[0].body.subject, /123456/);
   assert.match(calls[0].body.text, /123456/);
 
-  await apiSender({ provider: 'postmark', apiKey: 'pm_x', from: 'TYL <c@x.example>' }, { fetchImpl })('ana@example.com', '654321');
+  await apiSender({ provider: 'postmark', apiKey: 'pm_x', from: 'Verity <c@x.example>' }, { fetchImpl })('ana@example.com', '654321');
   assert.equal(calls[1].url, 'https://api.postmarkapp.com/email');
   assert.equal(calls[1].headers['X-Postmark-Server-Token'], 'pm_x');
   assert.equal(calls[1].body.To, 'ana@example.com');

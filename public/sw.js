@@ -7,7 +7,7 @@ self.addEventListener('push', (e) => {
   try { data = e.data ? e.data.json() : {}; } catch { /* not JSON */ }
   e.waitUntil(self.registration.showNotification(data.title || 'Verity', {
     body: data.body || 'A check-in is ready.',
-    tag: data.tag || 'tyl',
+    tag: data.tag || 'verity',
     icon: '/icon.svg',
     badge: '/icon.svg',
     data: { url: data.url || '/' },

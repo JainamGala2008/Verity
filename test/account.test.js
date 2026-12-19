@@ -80,7 +80,7 @@ test('deleting an account removes everything in it, at once', async () => {
     const del = await a.post('/account/delete', { confirm: '  A@example.com ' });
     assert.equal(del.status, 200);
     assert.deepEqual(del.body.removed, { items: 2, checkins: 1, breaks: 1, products: 1 });
-    assert.match(del.setCookie, /tyl_session=;.*Max-Age=0/);
+    assert.match(del.setCookie, /verity_session=;.*Max-Age=0/);
 
     for (const [table, q] of [
       ['users', 'SELECT count(*) AS c FROM users WHERE id = ?'],

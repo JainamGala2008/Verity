@@ -15,7 +15,7 @@ const NOW = Date.UTC(2026, 11, 10, 14, 0);
 const DAY = 86400000;
 const iso = (t) => new Date(t).toISOString();
 const emptyData = () => ({ products: [], items: [], checkins: [], breaks: [] });
-const tmpFile = () => path.join(require('./tmp').makeTmp('tyl-db-'), 'app.db');
+const tmpFile = () => path.join(require('./tmp').makeTmp('verity-db-'), 'app.db');
 
 test('migrations run once and are recorded', () => {
   const file = tmpFile();

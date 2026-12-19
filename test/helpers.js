@@ -7,7 +7,7 @@ const { createApp } = require('../server');
 
 const DAY = 86400000;
 const { makeTmp } = require('./tmp');
-const tmpDir = () => makeTmp('tyl-srv-');
+const tmpDir = () => makeTmp('verity-srv-');
 const daysAgo = (d) => new Date(Date.now() - d * DAY).toISOString().slice(0, 10);
 
 async function start(dataDir = tmpDir(), opts = {}) {

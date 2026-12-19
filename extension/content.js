@@ -1,8 +1,8 @@
 // On supported shops: if the page is one product's page and we track that product, show a small
 // pill in the corner. Tap it for the card. Nothing shows when we have no match, so it stays quiet.
 (() => {
-  if (window.top !== window || globalThis.__tylLoaded) return; // once per page, never inside frames
-  globalThis.__tylLoaded = true;
+  if (window.top !== window || globalThis.__verityLoaded) return; // once per page, never inside frames
+  globalThis.__verityLoaded = true;
   const api = globalThis.browser || globalThis.chrome;
   let host = null;
   let lastTitle = null;
@@ -12,14 +12,14 @@
 
   function render(result, expanded) {
     remove();
-    const pill = TYL_pillHTML(result);
+    const pill = VERITY_pillHTML(result);
     if (!pill) return;
     host = document.createElement('div');
     host.setAttribute('data-verity', '');
     host.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483646;';
     const root = host.attachShadow({ mode: 'closed' });
-    root.innerHTML = `<style>${TYL_CARD_CSS}</style><div class="tyl">${expanded
-      ? `<div class="box" role="dialog" aria-label="Verity">${TYL_cardHTML(result)}</div>`
+    root.innerHTML = `<style>${VERITY_CARD_CSS}</style><div class="verity">${expanded
+      ? `<div class="box" role="dialog" aria-label="Verity">${VERITY_cardHTML(result)}</div>`
       : `<button class="pill" aria-label="Verity: how this holds up">${pill}</button>`}</div>`;
     root.querySelector('.pill')?.addEventListener('click', () => render(result, true));
     root.querySelector('[data-close]')?.addEventListener('click', () => { dismissedFor = lastTitle; remove(); });
@@ -29,7 +29,7 @@
   async function check() {
     const settings = await api.storage.sync.get({ auto: true }).catch(() => ({ auto: true }));
     if (!settings.auto) { remove(); return; }
-    const found = TYL_extract({ loose: false });
+    const found = VERITY_extract({ loose: false });
     if (!found) { lastTitle = null; remove(); return; }
     if (found.title === lastTitle) return;
     lastTitle = found.title;

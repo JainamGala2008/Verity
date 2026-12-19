@@ -46,7 +46,7 @@ test('payload encryption decrypts with standard HKDF on the browser side', () =>
 });
 
 test('VAPID header: valid ES256 signature, audience is the push service origin', () => {
-  const file = path.join(require('./tmp').makeTmp('tyl-'), 'vapid.json');
+  const file = path.join(require('./tmp').makeTmp('verity-'), 'vapid.json');
   const vapid = wp.loadOrCreateVapid(file);
   assert.deepEqual(wp.loadOrCreateVapid(file), vapid, 'keys are reused, not regenerated');
   const h = wp.vapidAuthorization('https://fcm.googleapis.com/fcm/send/abc', vapid, 'mailto:x@example.com');
@@ -148,7 +148,7 @@ test('run() logs what was delivered and drops subscriptions the push service say
 
 test('send() posts an encrypted body with the right headers', async () => {
   const { ua, auth, sub } = fakeBrowser();
-  const file = path.join(require('./tmp').makeTmp('tyl-'), 'vapid.json');
+  const file = path.join(require('./tmp').makeTmp('verity-'), 'vapid.json');
   let captured;
   const r = await wp.send(sub, { title: 'Hi' }, {
     vapid: wp.loadOrCreateVapid(file), subject: 'mailto:x@example.com',

@@ -6,12 +6,12 @@
   const oneIn = (x) => { if (!x) return 'none'; const n = Math.round(1 / x); return n <= 1 ? 'most' : `1 in ${n}`; };
   const productUrl = (appUrl, id) => `${String(appUrl).replace(/\/+$/, '')}/#/product/${encodeURIComponent(id)}`;
 
-  globalThis.TYL_CARD_CSS = `
-    :host, .tyl { all: initial; }
-    .tyl { --bg:#ffffff; --ink:#121a3d; --ink2:#4b5677; --line:#dde4ec; --soft:#f3f6f9; --accent:#1c4c88; --mint:#0a625c; --warn:#b23a12; --sun:#fff3cc; --sunText:#7a5800;
+  globalThis.VERITY_CARD_CSS = `
+    :host, .verity { all: initial; }
+    .verity { --bg:#ffffff; --ink:#121a3d; --ink2:#4b5677; --line:#dde4ec; --soft:#f3f6f9; --accent:#1c4c88; --mint:#0a625c; --warn:#b23a12; --sun:#fff3cc; --sunText:#7a5800;
       font: 14px/1.45 -apple-system, "Segoe UI", system-ui, Roboto, Arial, sans-serif; color: var(--ink); display: block; }
-    @media (prefers-color-scheme: dark) { .tyl { --bg:#131a35; --ink:#eef2fb; --ink2:#b3bbd3; --line:#242e50; --soft:#1b2445; --accent:#ffc857; --mint:#8ee8de; --warn:#ffab8c; --sun:#3a3014; --sunText:#ffe08a; } }
-    .tyl * { box-sizing: border-box; }
+    @media (prefers-color-scheme: dark) { .verity { --bg:#131a35; --ink:#eef2fb; --ink2:#b3bbd3; --line:#242e50; --soft:#1b2445; --accent:#ffc857; --mint:#8ee8de; --warn:#ffab8c; --sun:#3a3014; --sunText:#ffe08a; } }
+    .verity * { box-sizing: border-box; }
     .box { background: var(--bg); border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .18); width: 300px; }
     .head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
     .logo { width: 24px; height: 24px; border-radius: 8px; background: linear-gradient(135deg, #1c1a64, #16406f 50%, #0e777b); color: #ffffff; display: grid; place-items: center; font-weight: 800; font-size: 13px; position: relative; flex: none; }
@@ -39,7 +39,7 @@
   `;
 
   // result: the server's { match, others, appUrl }. Returns null when there's nothing worth showing.
-  globalThis.TYL_cardHTML = function cardHTML(result, { closable = true } = {}) {
+  globalThis.VERITY_cardHTML = function cardHTML(result, { closable = true } = {}) {
     const m = result && result.match;
     if (!m) return null;
     const h = m.headline;
@@ -59,7 +59,7 @@
   };
 
   // The small, out-of-the-way version shown first on shop pages.
-  globalThis.TYL_pillHTML = function pillHTML(result) {
+  globalThis.VERITY_pillHTML = function pillHTML(result) {
     const m = result && result.match;
     if (!m) return null;
     const h = m.headline;
