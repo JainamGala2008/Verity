@@ -8,6 +8,8 @@ const DAY = 86400000;
 // ---------- utils ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (x) => (x == null ? '–' : `${Math.round(x * 100)}%`);
+// A 95% range from the server, e.g. "range 72–91%".
+const range = (r) => (r ? `range ${Math.round(r.low * 100)}–${Math.round(r.high * 100)}%` : '');
 const rupees = (n) => (n == null ? '–' : `₹${Math.round(n).toLocaleString('en-IN')}`);
 const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const fmtMonth = (iso) => new Date(iso).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
@@ -761,9 +763,9 @@ async function viewProduct(id) {
             ${card.stats.map((x) => `<button data-cp="${x.id}" aria-pressed="${x.id === selected}" ${x.enough ? '' : 'disabled'} title="${x.enough ? '' : `Only ${x.n} answers so far`}">${esc(x.label)}</button>`).join('')}
           </div>
           <div class="verdict">
-            <div class="stat good"><div class="num">${pct(s.stillUsing)}</div><div class="lbl">still use it</div><div class="moe">±${pct(s.stillUsingMargin)}</div></div>
-            <div class="stat bad"><div class="num">${oneIn(s.broke)}</div><div class="lbl">had a major problem</div><div class="moe">${pct(s.broke)} ±${pct(s.brokeMargin)}</div></div>
-            <div class="stat"><div class="num">${pct(s.rebuy)}</div><div class="lbl">would buy it again</div><div class="moe">±${pct(s.rebuyMargin)}</div></div>
+            <div class="stat good"><div class="num">${pct(s.stillUsing)}</div><div class="lbl">still use it</div><div class="moe" title="95% range">${range(s.stillUsingRange)}</div></div>
+            <div class="stat bad"><div class="num">${oneIn(s.broke)}</div><div class="lbl">had a major problem</div><div class="moe" title="95% range">${pct(s.broke)} · ${range(s.brokeRange)}</div></div>
+            <div class="stat"><div class="num">${pct(s.rebuy)}</div><div class="lbl">would buy it again</div><div class="moe" title="95% range">${range(s.rebuyRange)}</div></div>
           </div>
           <div class="facts">
             ${s.rebuyCheaper ? `<div class="fact"><span>Would only rebuy if it were cheaper</span><span>${pct(s.rebuyCheaper)}</span></div>` : ''}
