@@ -10,6 +10,7 @@ const { seedStories } = require('./lib/seed-stories');
 const { importJson } = require('./lib/import-json');
 const { seed, DEMO_VERSION } = require('./lib/seed');
 const { clientIp } = require('./lib/client-ip');
+const { hasLink, LINK_MESSAGE } = require('./lib/links');
 const { CATEGORIES, getCategory } = require('./lib/categories');
 const { DAY, CHECKPOINTS, checkpointState } = require('./lib/checkpoints');
 const { productCard, productSummary, indexDb } = require('./lib/aggregate');
@@ -34,6 +35,8 @@ const bad = (msg) => { throw new HttpError(400, msg); };
 const now = () => Date.now();
 const newId = () => crypto.randomUUID();
 const cleanText = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+// Text other people will see: the same, but links are refused (see lib/links.js).
+const publicText = (v, max) => { const t = cleanText(v, max); if (t && hasLink(t)) bad(LINK_MESSAGE); return t; };
 const oneOf = (v, list, name) => { if (!list.includes(v)) bad(`Invalid ${name}`); return v; };
 
 function readBody(req, limit = 3 * 1024 * 1024) {
@@ -240,8 +243,8 @@ function createApp(options = {}) {
       return p;
     }
     const np = body.newProduct || {};
-    const name = cleanText(np.name, 120);
-    const brand = cleanText(np.brand, 60);
+    const name = publicText(np.name, 120);
+    const brand = publicText(np.brand, 60);
     if (!name) bad('Product name is required');
     // With no brand given (e.g. imported from email), the name alone is enough to match a known product.
     const existing = repo.findProductByName(name, brand, { includeDemo: demo });
@@ -262,7 +265,8 @@ function createApp(options = {}) {
     if (Number.isNaN(purchased)) bad('Enter when you bought it');
     if (purchased > now() + DAY) bad('Purchase date is in the future');
     if (purchased < now() - 15 * 365 * DAY) bad('Purchase date is too far back');
-    if (dryRun && !cleanText((body.newProduct || {}).name, 120)) bad('Product name is required');
+    if (dryRun && !publicText((body.newProduct || {}).name, 120)) bad('Product name is required');
+    if (dryRun) publicText((body.newProduct || {}).brand, 60);
     const product = dryRun ? null : findOrCreateProduct(body);
     const receipt = !dryRun && body.receipt ? saveReceipt(userId, body.receipt) : null;
     return {
@@ -608,10 +612,10 @@ function createApp(options = {}) {
         rebuy,
         valueToday: Math.round(valueToday),
         categoryAnswer,
-        note: cleanText(body.note, 280) || null,
+        note: publicText(body.note, 280) || null,
         title: body.title && cleanText(body.note, 280) ? cleanPost(body.title, { min: 3, max: 100, what: 'Your title' }) : null,
         story: body.story && cleanText(body.note, 280) ? cleanPost(body.story, { min: 20, max: 4000, what: 'Your post' }) : null,
-        replacedBy: usage === 'stopped' || usage === 'gone' ? cleanText(body.replacedBy, 80) || null : null,
+        replacedBy: usage === 'stopped' || usage === 'gone' ? publicText(body.replacedBy, 80) || null : null,
         viewsAtAnswer: repo.getViewCount(item.productId),
         createdAt: new Date().toISOString(),
       };
@@ -646,10 +650,11 @@ function createApp(options = {}) {
       const body = await readBody(req, 36 * 1024 * 1024);
       const kind = oneOf(body.kind, ['image', 'video'], 'kind');
       if (repo.countMedia(c.id, kind) >= MEDIA_LIMITS[kind].max) bad(kind === 'image' ? 'Up to 4 photos per post' : 'One video per post');
+      const caption = publicText(body.caption, 140) || null; // checked before any file is saved
       const src = `upload:${saveMediaFile(ME, body.data, kind)}`;
       const poster = kind === 'video' && body.poster ? `upload:${saveMediaFile(ME, body.poster, 'image')}` : null;
       const n = (v) => (Number.isInteger(v) && v > 0 && v < 20000 ? v : null);
-      const m = { id: newId(), checkinId: c.id, userId: ME, kind, src, poster, caption: cleanText(body.caption, 140) || null,
+      const m = { id: newId(), checkinId: c.id, userId: ME, kind, src, poster, caption,
         width: n(body.width), height: n(body.height), position: repo.countMedia(c.id, 'image') + repo.countMedia(c.id, 'video'), createdAt: new Date().toISOString() };
       repo.insertMedia(m);
       changed();

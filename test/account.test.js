@@ -22,7 +22,7 @@ async function fullOwner(c, email) {
   const chair = (await c.post('/items', { productId: 'sitwell-ergo', pricePaid: 21000, purchasedAt: daysAgo(400), receipt: PNG, timeCapsule: 'Back pain.' })).body.id;
   await c.post(`/items/${chair}/checkins`, answer);
   await c.post(`/items/${chair}/breaks`, { part: 'Armrest', severity: 'minor', date: daysAgo(150) });
-  const own = (await c.post('/items', { newProduct: { name: `Only Mine ${email}`, category: 'other' }, pricePaid: 999, purchasedAt: daysAgo(20) })).body.id;
+  const own = (await c.post('/items', { newProduct: { name: `Only Mine ${email.split('@')[0]}`, category: 'other' }, pricePaid: 999, purchasedAt: daysAgo(20) })).body.id;
   await c.post('/settings', { maxPerWeek: 2, notify: { hour: 18 } });
   await c.post('/push/subscribe', { subscription: subscription(), tzOffset: -330 });
   await c.get('/products/kettlewise-af4'); // a counted view
@@ -92,8 +92,8 @@ test('deleting an account removes everything in it, at once', async () => {
     ]) assert.equal(count(q, aId), 0, table);
     assert.equal(count('SELECT count(*) AS c FROM checkins WHERE item_id = ?', chair), 0);
     assert.equal(count('SELECT count(*) AS c FROM breaks WHERE item_id = ?', chair), 0);
-    assert.equal(count("SELECT count(*) AS c FROM products WHERE name = 'Only Mine a@example.com'"), 0, 'a product only they had is gone');
-    assert.equal(count("SELECT count(*) AS c FROM products WHERE name = 'Only Mine b@example.com'"), 1);
+    assert.equal(count("SELECT count(*) AS c FROM products WHERE name = 'Only Mine a'"), 0, 'a product only they had is gone');
+    assert.equal(count("SELECT count(*) AS c FROM products WHERE name = 'Only Mine b'"), 1);
     assert.ok(!fs.existsSync(path.join(s.dataDir, 'receipts', aId)), 'receipt photos deleted');
 
     // Product totals stop counting them straight away; the other owner is untouched.
