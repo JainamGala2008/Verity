@@ -10,7 +10,20 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const pct = (x) => (x == null ? '–' : `${Math.round(x * 100)}%`);
 // A 95% range from the server, e.g. "range 72–91%".
 const range = (r) => (r ? `range ${Math.round(r.low * 100)}–${Math.round(r.high * 100)}%` : '');
-const rupees = (n) => (n == null ? '–' : `₹${Math.round(n).toLocaleString('en-IN')}`);
+// Prices, numbers and dates follow the site's one currency and locale (CURRENCY and LOCALE on the
+// server, sent in /api/meta). Before that arrives: rupees, written the Indian way.
+const LOC = () => (S.meta && S.meta.locale) || 'en-IN';
+let moneyNF = null;
+const moneyFmt = () => {
+  const cur = (S.meta && S.meta.currency) || 'INR';
+  if (!moneyNF || moneyNF.cur !== cur || moneyNF.loc !== LOC()) moneyNF = { cur, loc: LOC(), nf: new Intl.NumberFormat(LOC(), { style: 'currency', currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 0 }) };
+  return moneyNF;
+};
+const money = (n) => (n == null || !Number.isFinite(Number(n)) ? '–' : esc(moneyFmt().nf.format(Math.round(n))));
+const curSymbol = () => esc((moneyFmt().nf.formatToParts(0).find((x) => x.type === 'currency') || {}).value || moneyFmt().cur);
+const num = (n) => esc(Number(n || 0).toLocaleString(LOC()));
+// A step of 1, 2 or 5 × 10ⁿ, about x: for sliders that work for ₹20,000 and $200 alike.
+const niceStep = (x) => { const p = 10 ** Math.floor(Math.log10(Math.max(1, x))); const m = x / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; };
 // Sample products' owners and numbers are made up. Wherever their numbers are shown, a
 // "Simulated" tag sits right next to them, so a screenshot or a cropped picture can't pass them
 // off as real data, especially for the real products in the demo (MacBook, Sony and so on).
@@ -27,16 +40,16 @@ function costPerUseFact(s) {
   }
   if (s.costPerUseRange) {
     const { low, high } = s.costPerUseRange;
-    const value = low === high ? rupees(low) : `${rupees(low)}–${rupees(high)}`;
+    const value = low === high ? money(low) : `${money(low)}–${money(high)}`;
     return `<div class="fact"><span>Cost per ${unit} so far, estimated from how often owners say they use it (including owners who stopped)</span><span class="nw">${value}</span></div>`;
   }
   if (s.costPerUse != null) {
-    return `<div class="fact"><span>Typical cost per ${unit}, from what owners counted last month (including owners who didn't go)</span><span>${rupees(s.costPerUse)}</span></div>`;
+    return `<div class="fact"><span>Typical cost per ${unit}, from what owners counted last month (including owners who didn't go)</span><span>${money(s.costPerUse)}</span></div>`;
   }
   return '';
 }
-const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-const fmtMonth = (iso) => new Date(iso).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+const fmtDate = (iso) => esc(new Date(iso).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: 'numeric' }));
+const fmtMonth = (iso) => esc(new Date(iso).toLocaleDateString(LOC(), { month: 'long', year: 'numeric' }));
 const today = () => new Date().toISOString().slice(0, 10);
 
 function ownedFor(days) {
@@ -522,7 +535,7 @@ async function viewHome() {
       html += `
         <div class="card" id="push-prompt">
           <h3>Want a nudge when a check-in opens?</h3>
-          <p class="small muted">At most ${me.week.cap === 1 ? 'one a week' : `${esc(me.week.cap)} a week`}, from ${new Date(2000, 0, 1, me.settings.notify.hour).toLocaleTimeString('en-IN', { hour: 'numeric' })} (you can change it), never after 9pm. Plus a heads-up before a return window or warranty runs out.</p>
+          <p class="small muted">At most ${me.week.cap === 1 ? 'one a week' : `${esc(me.week.cap)} a week`}, from ${hourLabel(me.settings.notify.hour)} (you can change it), never after 9pm. Plus a heads-up before a return window or warranty runs out.</p>
           <div class="row"><button class="btn sm" id="push-yes">Turn on</button><button class="btn sm secondary" id="push-no">No thanks</button></div>
         </div>`;
     }
@@ -943,7 +956,7 @@ async function viewStuff() {
       <div class="stats">
         <div><b>${me.items.length}</b><span>things</span></div>
         <div><b>${esc(me.impact.answers)}</b><span>answers</span></div>
-        <div><b>${esc((me.impact.readers || 0).toLocaleString('en-IN'))}</b><span>shoppers helped</span></div>
+        <div><b>${num(me.impact.readers)}</b><span>shoppers helped</span></div>
       </div>
     </div>
     <p class="small muted" style="margin-top:-4px">${esc(email)}${me.account && !me.account.countsPublicly ? ` · your answers start counting ${fmtDate(me.account.countsFrom)}` : ''}</p>
@@ -991,7 +1004,7 @@ async function viewCheckin(id) {
     { id: 'goneReason', q: 'What happened to it?', when: () => a.usage === 'gone', opts: [['sold', 'Sold it'], ['gave away', 'Gave it away'], ['broke', 'It broke'], ['returned', 'Returned it'], ['other', 'Something else']] },
     { id: 'problem', q: 'Has anything gone wrong?', opts: [['none', 'Nothing'], ['minor', 'Minor annoyance'], ['major', 'A major problem'], ['dead', 'It stopped working']] },
     { id: 'problemPart', q: 'Oh no. What went wrong, and roughly when?', when: () => a.problem && a.problem !== 'none', chips: cat.parts },
-    { id: 'rebuy', q: `Would you buy it again at ${rupees(item.pricePaid)}?`, opts: [['yes', 'Yes'], ['cheaper', 'Only if cheaper'], ['no', 'No']] },
+    { id: 'rebuy', q: `Would you buy it again at ${money(item.pricePaid)}?`, opts: [['yes', 'Yes'], ['cheaper', 'Only if cheaper'], ['no', 'No']] },
     { id: 'valueToday', q: 'Knowing what you know now, what would you pay for it today?', range: true },
     { id: 'categoryAnswer', q: cat.question && cat.question.text, when: () => !!cat.question, category: true },
     { id: 'replacedBy', q: 'What replaced it?', when: () => a.usage === 'stopped' || a.usage === 'gone', text: 'A different brand, home workouts, nothing…', optional: true },
@@ -999,7 +1012,7 @@ async function viewCheckin(id) {
   ];
   let step = 0;
   const active = () => steps.filter((s) => !s.when || s.when());
-  const nowTime = () => new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  const nowTime = () => esc(new Date().toLocaleTimeString(LOC(), { hour: 'numeric', minute: '2-digit' }));
 
   $app.innerHTML = `
     <div class="chat-wrap">
@@ -1036,11 +1049,12 @@ async function viewCheckin(id) {
       h = `<div class="full"><label for="pm">Roughly which month of owning it? (1–${esc(maxMonth)})</label><input type="number" id="pm" min="1" max="${esc(maxMonth)}" value="${esc(a.problemMonth || maxMonth)}" inputmode="numeric" style="width:90px"><span class="tiny">Then tap what went wrong</span></div>`
         + s.chips.map((p) => `<button type="button" data-chip="${esc(p)}">${esc(p)}</button>`).join('');
     } else if (s.range) {
-      const max = Math.max(100, Math.round((item.pricePaid * 1.5) / 100) * 100);
-      h = `<div class="full"><div class="range-out" id="rv">${rupees(a.valueToday)}</div>
-        <input type="range" id="range" min="0" max="${max}" step="${Math.max(100, Math.round(max / 150 / 100) * 100)}" value="${esc(a.valueToday)}" aria-label="Value today">
+      const step = niceStep((item.pricePaid * 1.5) / 150);
+      const max = Math.max(step * 10, Math.ceil((item.pricePaid * 1.5) / step) * step);
+      h = `<div class="full"><div class="range-out" id="rv">${money(a.valueToday)}</div>
+        <input type="range" id="range" min="0" max="${max}" step="${step}" value="${esc(a.valueToday)}" aria-label="Value today">
         <button class="btn sm" id="send">Send</button>
-        <div class="row spread tiny" style="width:100%"><span>₹0</span><span>You paid ${rupees(item.pricePaid)}</span><span>${rupees(max)}</span></div></div>`;
+        <div class="row spread tiny" style="width:100%"><span>${money(0)}</span><span>You paid ${money(item.pricePaid)}</span><span>${money(max)}</span></div></div>`;
     } else if (s.category) {
       const q = cat.question;
       h = q.type === 'choice'
@@ -1067,8 +1081,8 @@ async function viewCheckin(id) {
     }));
     const range = document.getElementById('range');
     if (range) {
-      range.addEventListener('input', () => { a.valueToday = Number(range.value); document.getElementById('rv').textContent = rupees(a.valueToday); });
-      document.getElementById('send').addEventListener('click', () => { said[s.id] = rupees(a.valueToday); advance(); });
+      range.addEventListener('input', () => { a.valueToday = Number(range.value); document.getElementById('rv').textContent = money(a.valueToday); });
+      document.getElementById('send').addEventListener('click', () => { said[s.id] = money(a.valueToday); advance(); });
     }
     document.getElementById('cform')?.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1276,7 +1290,7 @@ async function viewAdd(backlog) {
         <label class="field"><span>Category</span><select id="category">${S.meta.categories.map((c) => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</select></label>
       </div>
       <div class="grid2">
-        <label class="field"><span id="pricelbl">Price paid (₹)</span><input type="number" id="price" min="1" inputmode="numeric" required></label>
+        <label class="field"><span id="pricelbl">Price paid (${curSymbol()})</span><input type="number" id="price" min="1" inputmode="numeric" required></label>
         <label class="field"><span>Bought on (roughly is fine)</span><input type="date" id="date" max="${today()}" value="${isBacklog ? yearAgo : today()}" required></label>
       </div>
       <div class="grid2">
@@ -1301,7 +1315,7 @@ async function viewAdd(backlog) {
     const match = byName.get($name.value.trim().toLowerCase());
     document.getElementById('newfields').style.display = match ? 'none' : '';
     const catId = match ? match.category : document.getElementById('category').value;
-    document.getElementById('pricelbl').textContent = category(catId).kind === 'subscription' ? 'Price per year (₹)' : 'Price paid (₹)';
+    document.getElementById('pricelbl').textContent = category(catId).kind === 'subscription' ? `Price per year (${curSymbol()})` : `Price paid (${curSymbol()})`;
   };
   $name.addEventListener('input', sync);
   document.getElementById('category').addEventListener('change', sync);
@@ -1394,7 +1408,7 @@ async function viewItem(id) {
   }
 
   html += `<div class="card"><h3>Details</h3><div class="facts">
-    <div class="fact"><span>Paid</span><span>${rupees(i.pricePaid)}${sub ? ' per year' : ''}</span></div>
+    <div class="fact"><span>Paid</span><span>${money(i.pricePaid)}${sub ? ' per year' : ''}</span></div>
     <div class="fact"><span>Bought</span><span>${fmtDate(i.purchasedAt)}</span></div>
     ${returnEnd ? `<div class="fact"><span>Return window</span><span>${returnEnd > new Date() ? `until ${fmtDate(returnEnd)}` : 'closed'}</span></div>` : ''}
     ${warrantyEnd ? `<div class="fact"><span>Warranty</span><span>${warrantyEnd > new Date() ? `until ${fmtDate(warrantyEnd)}` : `ended ${fmtDate(warrantyEnd)}`}</span></div>` : ''}
@@ -1624,7 +1638,7 @@ async function viewImport() {
         },
         onProgress: (p) => {
           bar.style.width = `${Math.round(p * 100)}%`;
-          sofar.textContent = `${esc(scanned.toLocaleString('en-IN'))} emails read · ${found.length} possible purchases`;
+          sofar.textContent = `${Number(scanned).toLocaleString(LOC())} emails read · ${found.length} possible purchases`;
         },
       });
       showReview(found, scanned);
@@ -1661,20 +1675,24 @@ function dedupeAgainstVault(cands, items) {
   });
 }
 
+// Purchases below this are ticked off by default in an import (₹500, about 10 in most currencies).
+const worthTracking = () => ({ INR: 500, JPY: 1000 }[moneyFmt().cur] || 10);
+
 function renderReview(cands, scanned, known) {
   const rows = cands
     .map((c) => {
-      const inr = !c.currency || c.currency === 'INR';
-      const price = inr && c.price != null ? Math.round(c.price) : '';
-      const checked = !c.duplicate && c.date && price !== '' && price >= 500 && c.confidence >= 1.5;
-      return { ...c, price, foreign: !inr ? `${c.currency} ${c.price}` : null, checked };
+      // A bare "$" counts as the site's currency where that is written "$" too (USD, CAD, AUD…).
+      const same = !c.currency || c.currency === moneyFmt().cur || (c.sign === '$' && curSymbol() === '$');
+      const price = same && c.price != null ? Math.round(c.price) : '';
+      const checked = !c.duplicate && c.date && price !== '' && price >= worthTracking() && c.confidence >= 1.5;
+      return { ...c, price, foreign: !same ? (c.sign ? `${c.sign}${c.price}` : `${c.currency} ${c.price}`) : null, checked };
     })
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
   if (!rows.length) {
     $app.innerHTML = `
       <div class="card soft"><h2>No purchases found</h2>
-      <p class="muted">Read ${esc(scanned.toLocaleString('en-IN'))} email${scanned === 1 ? '' : 's'} and didn't find anything that looks like an order confirmation. Try a different file or label, or <a href="#/add?backlog">add things by hand</a>.</p>
+      <p class="muted">Read ${num(scanned)} email${scanned === 1 ? '' : 's'} and didn't find anything that looks like an order confirmation. Try a different file or label, or <a href="#/add?backlog">add things by hand</a>.</p>
       <a class="btn secondary" href="#/import">Try again</a></div>`;
     return;
   }
@@ -1683,7 +1701,7 @@ function renderReview(cands, scanned, known) {
   $app.innerHTML = `
     <a href="#/import" class="back">${icon('back')}Start over</a>
     <h1 class="mt">Found ${rows.length} possible purchase${rows.length === 1 ? '' : 's'}</h1>
-    <p class="muted small">From ${esc(scanned.toLocaleString('en-IN'))} email${scanned === 1 ? '' : 's'}. Tick the things worth tracking: skip groceries, gifts and one-off small stuff. If a name matches a product other owners have, pick it from the suggestions so your answers count together.</p>
+    <p class="muted small">From ${num(scanned)} email${scanned === 1 ? '' : 's'}. Tick the things worth tracking: skip groceries, gifts and one-off small stuff. If a name matches a product other owners have, pick it from the suggestions so your answers count together.</p>
     <div class="row small"><button class="linkbtn" id="all">Tick all</button><button class="linkbtn" id="none">Untick all</button></div>
     <datalist id="known">${known.map((p) => `<option value="${esc(p.product.name)}">`).join('')}</datalist>
     <div id="rows" class="mt">${rows.map((r, i) => `
@@ -1694,13 +1712,13 @@ function renderReview(cands, scanned, known) {
         </div>
         <div class="grid3">
           <label><span>Category</span><select class="cat">${catOptions(r.category)}</select></label>
-          <label><span>Price paid (₹)</span><input type="number" class="pr" min="1" inputmode="numeric" value="${esc(r.price)}"></label>
+          <label><span>Price paid (${curSymbol()})</span><input type="number" class="pr" min="1" inputmode="numeric" value="${esc(r.price)}"></label>
           <label><span>Bought on</span><input type="date" class="dt" max="${today()}" value="${esc(r.date || '')}"></label>
         </div>
         <div class="row mt tiny">
           ${r.merchant ? `<span>${esc(r.merchant)}</span>` : ''}
           ${r.duplicate ? '<span class="chip">already in My stuff</span>' : ''}
-          ${r.foreign ? `<span class="chip warn">was ${esc(r.foreign)}: enter what it cost in ₹</span>` : r.price === '' ? '<span class="chip warn">price not found</span>' : !r.priceSure ? '<span class="chip warn">check the price</span>' : ''}
+          ${r.foreign ? `<span class="chip warn">was ${esc(r.foreign)}: enter what it cost in ${curSymbol()}</span>` : r.price === '' ? '<span class="chip warn">price not found</span>' : !r.priceSure ? '<span class="chip warn">check the price</span>' : ''}
           ${!r.date ? '<span class="chip warn">date not found</span>' : ''}
           ${r.date && (Date.now() - Date.parse(r.date)) / DAY >= 91 ? '<span class="chip ok">check-in open right away</span>' : ''}
         </div>
@@ -1975,7 +1993,7 @@ const SET_SECTIONS = [
   ['checkins', 'clock', 'Check-ins'], ['notifications', 'bell', 'Notifications'], ['privacy', 'shield', 'Privacy'],
   ['data', 'download', 'Your data'], ['about', 'info', 'About'],
 ];
-const hourLabel = (h) => new Date(2000, 0, 1, h).toLocaleTimeString('en-IN', { hour: 'numeric' });
+const hourLabel = (h) => esc(new Date(2000, 0, 1, h).toLocaleTimeString(LOC(), { hour: 'numeric' }));
 
 // A readable name for a signed-in device, from what its browser reports.
 function deviceName(ua) {

@@ -3,7 +3,7 @@
 // owner's own answers over time, and is a range when it rests on "most days"/"weekly" words.
 const test = require('node:test');
 const assert = require('node:assert');
-const { productCard, estimatedUses, roundRupees, USES_PER_YEAR } = require('../lib/aggregate');
+const { productCard, estimatedUses, roundMoney, USES_PER_YEAR } = require('../lib/aggregate');
 
 const DAY = 86400000;
 const NOW = Date.UTC(2026, 11, 10);
@@ -35,10 +35,10 @@ test('a skipped or not-yet-joined checkpoint is bridged, and later answers are i
 });
 
 test('rupee figures are rounded to what is worth saying', () => {
-  assert.deepStrictEqual([7.4, 45.2, 268, 1234, 15420].map(roundRupees), [7, 45, 270, 1200, 15000]);
-  assert.strictEqual(roundRupees(0.3), 1);
-  assert.strictEqual(roundRupees(Infinity), null);
-  assert.strictEqual(roundRupees(null), null);
+  assert.deepStrictEqual([7.4, 45.2, 268, 1234, 15420].map(roundMoney), [7, 45, 270, 1200, 15000]);
+  assert.strictEqual(roundMoney(0.3), 1);
+  assert.strictEqual(roundMoney(Infinity), null);
+  assert.strictEqual(roundMoney(null), null);
 });
 
 // A product with owners who answered at 1 year. Each `usages` entry is one owner's answers.
@@ -68,7 +68,7 @@ test('owners who stopped count, so the product doesn\'t look cheaper to own than
   assert.strictEqual(s.costPerUse, 100);
   assert.ok(s.costPerUseRange.low < s.costPerUse && s.costPerUse < s.costPerUseRange.high, JSON.stringify(s.costPerUseRange));
   // "Most days" read as every day (365) vs just over half (180): ₹74 to ₹150.
-  assert.deepStrictEqual(s.costPerUseRange, { low: roundRupees(27000 / 365), high: roundRupees(27000 / 180) });
+  assert.deepStrictEqual(s.costPerUseRange, { low: roundMoney(27000 / 365), high: roundMoney(27000 / 180) });
 
   // If most owners stopped, the typical owner's cost per use is set by them.
   const mostlyQuit = [

@@ -29,6 +29,7 @@ All settings are environment variables. `.env.example` lists them. The required 
 | `EMAIL_FROM` | `Verity <codes@yourdomain.com>` |
 | `VAPID_SUBJECT` | `mailto:you@yourdomain.com` |
 | `TRUST_PROXY` | how many proxies sit in front of the app: `1` for a single load balancer such as Fly.io's (check your host's docs). Too high and visitors can fake their address to dodge rate limits; too low and every visitor shares the proxy's address and one limit |
+| `CURRENCY` | the one currency every price is in: `INR` (the default), `USD`, `GBP`, `EUR`… Pick it before launch: the database remembers it and the app won't start if it changes, since every stored price would then be read in the new currency. `LOCALE` optionally sets how numbers and dates are written (by default the usual one for the currency) |
 
 If any of these are missing or wrong, the app refuses to start and says which one, rather than running half-broken.
 Sample data is off on the live site unless you set `DEMO_MODE=1`.

@@ -35,6 +35,7 @@ lib/seed.js          fictional sample data generator
 lib/auth.js          sign-in codes, sessions, rate limits
 lib/email.js         sends sign-in codes (Resend / Postmark; printed locally)
 lib/config.js        every setting, read from environment variables, checked at start
+lib/money.js         the site's one currency (CURRENCY) and how prices are written
 lib/backup.js        daily database backups
 lib/db.js            SQLite storage: schema, migrations, every query (node:sqlite, built in)
 lib/owner.js         an owner's home / stuff view and notification state

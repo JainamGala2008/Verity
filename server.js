@@ -22,6 +22,7 @@ const { findMatch } = require('./lib/match');
 const APP_VERSION = require('./package.json').version;
 const { createSender } = require('./lib/email');
 const { loadConfig, checkConfig } = require('./lib/config');
+const { moneyFormat } = require('./lib/money');
 const { backupIfDue } = require('./lib/backup');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -111,6 +112,8 @@ function createApp(options = {}) {
     backupDir: backupDirOption,
     backupKeep = cfg.backupKeep,
     contactEmail = cfg.contactEmail,
+    currency = cfg.currency, // every price on the site is in this currency (lib/money.js)
+    locale = cfg.locale,
     // Shows sign-in codes on screen (demo only). Off when sample data is off or codes are really delivered.
     showCodes = cfg.showCodes && demo && !sendCode,
   } = options;
@@ -118,6 +121,16 @@ function createApp(options = {}) {
   const backupDir = backupDirOption || (options.dataDir ? path.join(dataDir, 'backups') : cfg.backupDir);
   const RECEIPT_DIR = path.join(dataDir, 'receipts');
   const repo = openStore(dataDir, { seedDemo: demo, log });
+  const money = moneyFormat({ currency, locale: locale || undefined });
+  // The database remembers its currency. Changing it later would quietly read every stored price
+  // in the new currency, so the server refuses to start instead. A database from before this
+  // setting existed is in rupees.
+  const storedCurrency = repo.getMeta('currency') || (repo.hasPricedItems() ? 'INR' : currency);
+  if (storedCurrency !== currency) {
+    repo.close();
+    throw new Error(`This site's prices are in ${storedCurrency}, but CURRENCY is ${currency}. Every stored price would be read in the wrong currency. Set CURRENCY=${storedCurrency}, or start a new database for a new currency.`);
+  }
+  repo.setMeta('currency', currency);
   const pub = () => ({ publicSince: publicSince(), includeDemo: demo });
   const LIMITS = { itemsPerDay: 300, checkinsPerDay: 30, breaksPerItem: 20, repliesPerDay: 30, questionsPerDay: 5, answersPerDay: 30, followsPerDay: 200, ...limits };
   const secret = loadOrCreateSecret(path.join(dataDir, 'auth-secret'));
@@ -361,7 +374,7 @@ function createApp(options = {}) {
     }
 
     if (method === 'GET' && parts[0] === 'meta') {
-      return send(res, 200, { categories: CATEGORIES, checkpoints: CHECKPOINTS, demo, contact: contactEmail || null, backupDays: backupKeep, version: APP_VERSION });
+      return send(res, 200, { categories: CATEGORIES, checkpoints: CHECKPOINTS, demo, contact: contactEmail || null, backupDays: backupKeep, version: APP_VERSION, currency: money.currency, locale: money.locale });
     }
 
     if (method === 'GET' && parts[0] === 'products' && !parts[1]) {
@@ -496,7 +509,7 @@ function createApp(options = {}) {
     }
     if (method === 'GET' && parts[0] === 'inbox') return send(res, 200, social.inbox(ME));
 
-    if (method === 'GET' && parts[0] === 'me') return send(res, 200, meView(repo, ME, now(), { newAccountDays }));
+    if (method === 'GET' && parts[0] === 'me') return send(res, 200, meView(repo, ME, now(), { newAccountDays, money }));
 
     if (method === 'POST' && parts[0] === 'items' && !parts[1]) {
       const body = await readBody(req);
@@ -795,7 +808,7 @@ function createApp(options = {}) {
 
     // What the scheduler would do right now, without sending (useful for checking the rules).
     if (method === 'GET' && parts[0] === 'push' && parts[1] === 'preview') {
-      const p = notify.plan(notifyState(repo, ME), now(), ME);
+      const p = notify.plan(notifyState(repo, ME, money), now(), ME);
       return send(res, 200, p.message ? { wouldSend: p.message } : { wouldSend: null, reason: p.reason });
     }
 
@@ -926,7 +939,7 @@ function createApp(options = {}) {
     pushRunning = true;
     try {
       for (const userId of repo.usersWithSubs()) {
-        const r = await notify.run(notifyState(repo, userId), now(), userId, sendPush);
+        const r = await notify.run(notifyState(repo, userId, money), now(), userId, sendPush);
         repo.tx(() => {
           for (const ep of r.removedEndpoints) repo.deleteSub(userId, ep);
           if (r.logged) repo.insertPushLog(userId, r.logged);

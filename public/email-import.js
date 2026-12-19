@@ -163,17 +163,17 @@
     const labelled = /(grand total|order total|total amount|amount paid|total paid|total charged|you paid|amount charged|order amount|total payable|net amount|total)\s*(?:\(incl[^)]*\))?\s*[:\-]?\s*(₹|rs\.?|inr|\$|usd|us\$|€|eur|£|gbp)\s?([\d,]+(?:\.\d{1,2})?)/gi;
     const found = [];
     let m;
-    while ((m = labelled.exec(text))) found.push({ label: m[1].toLowerCase(), currency: curCode(m[2]), amount: num(m[3]) });
+    while ((m = labelled.exec(text))) found.push({ label: m[1].toLowerCase(), currency: curCode(m[2]), sign: m[2] === '$' ? '$' : null, amount: num(m[3]) });
     const rank = ['grand total', 'order total', 'total amount', 'amount paid', 'total paid', 'total charged', 'you paid', 'amount charged', 'order amount', 'total payable', 'net amount', 'total'];
     found.sort((a, b) => rank.indexOf(a.label) - rank.indexOf(b.label));
-    if (found.length && found[0].amount > 0) return { amount: found[0].amount, currency: found[0].currency, sure: true };
+    if (found.length && found[0].amount > 0) return { amount: found[0].amount, currency: found[0].currency, sign: found[0].sign, sure: true };
     const all = [];
-    while ((m = CURRENCY.exec(text))) all.push({ currency: curCode(m[1]), amount: num(m[2]) });
+    while ((m = CURRENCY.exec(text))) all.push({ currency: curCode(m[1]), sign: m[1] === '$' ? '$' : null, amount: num(m[2]) });
     while ((m = CURRENCY_AFTER.exec(text))) all.push({ currency: curCode(m[2]), amount: num(m[1]) });
     const positive = all.filter((x) => x.amount > 0 && x.amount < 1e7);
     if (!positive.length) return null;
     const max = positive.reduce((a, b) => (b.amount > a.amount ? b : a));
-    return { amount: max.amount, currency: max.currency, sure: false };
+    return { amount: max.amount, currency: max.currency, sign: max.sign || null, sure: false };
   }
 
   const MONTHS = 'jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec';
@@ -266,6 +266,7 @@
       category: guessCategory(`${name} ${subject} ${textHead.slice(0, 2000)}`),
       price: price ? price.amount : null,
       currency: price ? price.currency : null,
+      sign: price ? price.sign : null, // '$' alone could be any dollar
       priceSure: !!(price && price.sure),
       date: date ? date.toISOString().slice(0, 10) : null,
       confidence: (nameSure ? 1 : 0) + (price && price.sure ? 1 : price ? 0.5 : 0) + (date ? 0.5 : 0),
@@ -283,7 +284,7 @@
       if (!prev) { map.set(k, { ...c }); continue; }
       if (c.date && (!prev.date || c.date < prev.date)) prev.date = c.date;
       if (c.price != null && (prev.price == null || (c.priceSure && !prev.priceSure) || (prev.shipping && !c.shipping))) {
-        prev.price = c.price; prev.currency = c.currency; prev.priceSure = c.priceSure;
+        prev.price = c.price; prev.currency = c.currency; prev.sign = c.sign; prev.priceSure = c.priceSure;
       }
       prev.confidence = Math.max(prev.confidence, c.confidence);
       prev.shipping = prev.shipping && c.shipping;
