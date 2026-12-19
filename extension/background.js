@@ -26,7 +26,7 @@ async function lookup(title) {
     if (cache.size > 300) cache.delete(cache.keys().next().value);
     return value;
   } catch (e) {
-    return { error: e.name === 'AbortError' ? "Two Years Later didn't answer in time." : `Couldn't reach Two Years Later at ${base}.` };
+    return { error: e.name === 'AbortError' ? "Verity didn't answer in time." : `Couldn't reach Verity at ${base}.` };
   } finally { clearTimeout(timer); }
 }
 

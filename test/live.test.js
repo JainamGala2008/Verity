@@ -11,8 +11,8 @@ const { backupIfDue, listBackups } = require('../lib/backup');
 const { start, tmpDir, daysAgo, DAY } = require('./helpers');
 
 const LIVE = {
-  BASE_URL: 'https://twoyearslater.example', EMAIL_PROVIDER: 'resend', EMAIL_API_KEY: 're_test',
-  EMAIL_FROM: 'Two Years Later <codes@twoyearslater.example>', VAPID_SUBJECT: 'mailto:me@twoyearslater.example',
+  BASE_URL: 'https://verity.example', EMAIL_PROVIDER: 'resend', EMAIL_API_KEY: 're_test',
+  EMAIL_FROM: 'Verity <codes@verity.example>', VAPID_SUBJECT: 'mailto:me@verity.example',
 };
 
 test('locally, nothing needs setting: sample data on, codes printed', () => {
@@ -29,7 +29,7 @@ test('the live site refuses to start with missing or unsafe settings', () => {
   assert.equal(loadConfig({ ...LIVE, DEMO_MODE: '1' }).demo, true);
 
   const problems = (env) => checkConfig(loadConfig(env)).join('\n');
-  assert.match(problems({ ...LIVE, BASE_URL: 'http://twoyearslater.example' }), /https/);
+  assert.match(problems({ ...LIVE, BASE_URL: 'http://verity.example' }), /https/);
   assert.match(problems({ ...LIVE, BASE_URL: 'https://x.example/app' }), /no path/);
   assert.match(problems({ ...LIVE, VAPID_SUBJECT: '' }), /VAPID_SUBJECT/);
   assert.match(problems({ ...LIVE, EMAIL_PROVIDER: '' }), /nobody could sign in/);
@@ -160,11 +160,11 @@ test('every response carries safe headers; /healthz answers', async () => {
 });
 
 test('over HTTPS: HSTS and Secure cookies', async () => {
-  const s = await start(undefined, { baseUrl: 'https://twoyearslater.example' });
+  const s = await start(undefined, { baseUrl: 'https://verity.example' });
   try {
     const r = await fetch(`${s.origin}/healthz`);
     assert.match(r.headers.get('strict-transport-security'), /max-age=31536000/);
-    const c = s.client({ headers: { Origin: 'https://twoyearslater.example' } });
+    const c = s.client({ headers: { Origin: 'https://verity.example' } });
     await c.post('/auth/start', { email: 'ana@example.com' });
     const v = await c.post('/auth/verify', { email: 'ana@example.com', code: s.codes.get('ana@example.com') });
     assert.match(v.setCookie, /; Secure/);

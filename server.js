@@ -1,4 +1,4 @@
-// Two Years Later: no-dependency Node server. Run `node server.js`, open http://localhost:4173
+// Verity: no-dependency Node server. Run `node server.js`, open http://localhost:4173
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -99,7 +99,7 @@ function createApp(options = {}) {
     log = console.log,
     fetchImpl,
     sendCode, // (email, code) => Promise; defaults to the configured email service
-    baseUrl = cfg.baseUrl, // e.g. https://twoyearslater.app; when set, only that origin may write
+    baseUrl = cfg.baseUrl, // e.g. https://yourdomain.com; when set, only that origin may write
     newAccountDays = cfg.newAccountDays, // new accounts count in public numbers after this many days
     limits = {}, // daily caps per account; see LIMITS below
     vapidSubject = cfg.vapidSubject,
@@ -792,9 +792,9 @@ function createApp(options = {}) {
           return `data:image/${ext === 'jpg' ? 'jpeg' : ext};base64,${fs.readFileSync(receiptPath(ME, file)).toString('base64')}`;
         } catch { return null; }
       };
-      res.setHeader('Content-Disposition', `attachment; filename="two-years-later-${new Date().toISOString().slice(0, 10)}.json"`);
+      res.setHeader('Content-Disposition', `attachment; filename="verity-${new Date().toISOString().slice(0, 10)}.json"`);
       return send(res, 200, {
-        about: 'Everything Two Years Later stores about your account.',
+        about: 'Everything Verity stores about your account.',
         exportedAt: new Date().toISOString(),
         account: { email: session.user.email, createdAt: session.user.createdAt },
         settings: repo.getSettings(ME),
@@ -972,7 +972,7 @@ if (require.main === module) {
   const app = createApp();
   app.startScheduler();
   app.server.listen(cfg.port, () => {
-    console.log(`Two Years Later running at ${cfg.baseUrl || `http://localhost:${cfg.port}`}`);
+    console.log(`Verity running at ${cfg.baseUrl || `http://localhost:${cfg.port}`}`);
     console.log(`  sample data: ${app.demo ? 'on' : 'off'} · sign-in codes: ${cfg.email.provider || 'printed here'} · data: ${cfg.dataDir}`);
   });
   // Hosts stop the app with SIGTERM when deploying: finish requests, then close the database cleanly.

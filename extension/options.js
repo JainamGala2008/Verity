@@ -1,4 +1,4 @@
-// Settings: which Two Years Later server to ask, and whether to show the card automatically.
+// Settings: which Verity server to ask, and whether to show the card automatically.
 const api = globalThis.browser || globalThis.chrome;
 const DEFAULT_APP = 'http://localhost:4173';
 const $ = (id) => document.getElementById(id);

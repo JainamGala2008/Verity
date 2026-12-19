@@ -15,12 +15,12 @@
     const pill = TYL_pillHTML(result);
     if (!pill) return;
     host = document.createElement('div');
-    host.setAttribute('data-two-years-later', '');
+    host.setAttribute('data-verity', '');
     host.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483646;';
     const root = host.attachShadow({ mode: 'closed' });
     root.innerHTML = `<style>${TYL_CARD_CSS}</style><div class="tyl">${expanded
-      ? `<div class="box" role="dialog" aria-label="Two Years Later">${TYL_cardHTML(result)}</div>`
-      : `<button class="pill" aria-label="Two Years Later: how this holds up">${pill}</button>`}</div>`;
+      ? `<div class="box" role="dialog" aria-label="Verity">${TYL_cardHTML(result)}</div>`
+      : `<button class="pill" aria-label="Verity: how this holds up">${pill}</button>`}</div>`;
     root.querySelector('.pill')?.addEventListener('click', () => render(result, true));
     root.querySelector('[data-close]')?.addEventListener('click', () => { dismissedFor = lastTitle; remove(); });
     document.documentElement.appendChild(host);

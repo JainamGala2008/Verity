@@ -1,8 +1,8 @@
-# Two Years Later browser extension
+# Verity browser extension
 
 Shows how a product holds up after a year or two while you're on a shop's page, instead of launch-week stars.
 
-- **On supported shops** (Amazon, Flipkart, Croma, Reliance Digital, Myntra, IKEA, Wakefit, Best Buy and others, listed in `manifest.json`): if the page is one product's page and Two Years Later tracks that product, a small pill appears in the bottom-right corner, e.g. "90% would buy again after 2 years". Tap it for the card: still use it, major problems, would buy again, and how many owners answered. When there's no match, nothing appears.
+- **On supported shops** (Amazon, Flipkart, Croma, Reliance Digital, Myntra, IKEA, Wakefit, Best Buy and others, listed in `manifest.json`): if the page is one product's page and Verity tracks that product, a small pill appears in the bottom-right corner, e.g. "90% would buy again after 2 years". Tap it for the card: still use it, major problems, would buy again, and how many owners answered. When there's no match, nothing appears.
 - **Toolbar button, on any site**: checks the page you're on only when you click it, and has a search box.
 - **Brand-new models** show "Too new to trust" rather than guessed numbers.
 
@@ -19,7 +19,7 @@ With the sample data, try searching the popup for "Sitwell Ergo Chair" or "Kettl
 
 ## Pointing it at the live app
 
-Open the extension's **Settings** (from the popup, or the browser's extension menu) and enter the live address, e.g. `https://twoyearslater.example`. The browser asks you to allow that one address. `http://` is only accepted for localhost. The same page has the switch for showing the card by itself on shops; when it's off, the extension only checks when you click it.
+Open the extension's **Settings** (from the popup, or the browser's extension menu) and enter the live address, e.g. `https://verity.example`. The browser asks you to allow that one address. `http://` is only accepted for localhost. The same page has the switch for showing the card by itself on shops; when it's off, the extension only checks when you click it.
 
 Before publishing to the Chrome Web Store or Firefox Add-ons, change the default address in `background.js`, `popup.js` and `options.js`, and the `host_permissions` in `manifest.json`, to the live address.
 

@@ -1,4 +1,4 @@
-# Two Years Later: one small container. All data lives in /data (mount a persistent volume there).
+# Verity: one small container. All data lives in /data (mount a persistent volume there).
 FROM node:24-slim
 
 ENV NODE_ENV=production \

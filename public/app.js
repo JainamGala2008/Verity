@@ -1,5 +1,5 @@
 'use strict';
-// Two Years Later: front end. Vanilla JS, hash routing, no build step.
+// Verity: front end. Vanilla JS, hash routing, no build step.
 
 const $app = document.getElementById('app');
 const S = { meta: null, me: null, user: undefined }; // user: undefined = not checked yet, null = signed out
@@ -61,7 +61,7 @@ const store = {
 // Each set: main action colour, second colour (good news), text, background,
 // lighter versions for dark mode, and the text colour that sits on the main colour.
 const PALETTES = [
-  { name: 'Tangerine & Mint', main: '#f0582a', second: '#12a587', ink: '#15192b', bg: '#f5f3ef', dMain: '#ff7a4d', dSecond: '#3fd0b0', on: '#ffffff' },
+  { name: 'Verity Navy & Teal', main: '#1c4c88', second: '#0e8a82', ink: '#121a3d', bg: '#f3f6f9', dMain: '#ffc857', dSecond: '#4fd1c5', on: '#ffffff' },
   { name: 'Indigo & Lime', main: '#4f46e5', second: '#65a30d', ink: '#111827', bg: '#f8fafc', dMain: '#8b85ff', dSecond: '#a3e635', on: '#ffffff' },
   { name: 'Forest & Amber', main: '#1f6f50', second: '#e89b2f', ink: '#1b2421', bg: '#f4f1ea', dMain: '#4cc196', dSecond: '#f5b95c', on: '#ffffff' },
   { name: 'Ocean & Coral', main: '#0e6ba8', second: '#ff6b5b', ink: '#0b1f33', bg: '#f3f7fa', dMain: '#4fb0f0', dSecond: '#ff8f82', on: '#ffffff' },
@@ -74,9 +74,10 @@ const PALETTES = [
   { name: 'Royal Blue & Orange', main: '#1d4ed8', second: '#f97316', ink: '#0f172a', bg: '#f8fafc', dMain: '#6b93ff', dSecond: '#ff9a4d', on: '#ffffff' },
   { name: 'Black & Red Pop', main: '#111111', second: '#ff3b30', ink: '#111111', bg: '#ffffff', dMain: '#f2f2f2', dSecond: '#ff6b62', on: '#ffffff' },
   { name: 'Violet & Mint', main: '#7c3aed', second: '#10b981', ink: '#18122b', bg: '#faf8ff', dMain: '#a98bff', dSecond: '#4ade9f', on: '#ffffff' },
+  { name: 'Tangerine & Mint', main: '#f0582a', second: '#12a587', ink: '#15192b', bg: '#f5f3ef', dMain: '#ff7a4d', dSecond: '#3fd0b0', on: '#ffffff' },
 ];
 const PALETTE_VARS = ['--accent', '--accent-ink', '--accent-soft', '--accent-text', '--mint', '--mint-soft', '--mint-text', '--good',
-  '--bubble-out', '--bubble-out-ink', '--accent-on-hero', '--hero', '--bg', '--surface-2', '--surface-3', '--line', '--ink', '--ink-2', '--ink-3', '--chat-bg'];
+  '--bubble-out', '--bubble-out-ink', '--accent-on-hero', '--hero', '--btn-bg', '--hero-btn', '--hero-btn-ink', '--bg', '--surface-2', '--surface-3', '--line', '--ink', '--ink-2', '--ink-3', '--chat-bg'];
 function applyPalette(dark) {
   const root = document.documentElement.style;
   PALETTE_VARS.forEach((v) => root.removeProperty(v));
@@ -85,7 +86,7 @@ function applyPalette(dark) {
   if (!p || i === 0) return;                      // set 0 is the stylesheet's own colours
   const mix = (a, pct, b) => `color-mix(in srgb, ${a} ${pct}%, ${b})`;
   const set = (k, v) => root.setProperty(k, v);
-  set('--hero', p.ink);
+  set('--hero', p.ink); set('--btn-bg', 'var(--accent)'); set('--hero-btn', 'var(--accent)'); set('--hero-btn-ink', 'var(--accent-on-hero)');
   if (dark) {
     const darkOn = p.on === '#1a1a1a' || p.dMain === '#f2f2f2' ? '#111111' : '#0d0d12';
     set('--accent', p.dMain); set('--accent-ink', darkOn);
@@ -106,7 +107,12 @@ function applyPalette(dark) {
   set('--line', mix(p.ink, 11, p.bg)); set('--chat-bg', mix(p.main, 7, p.bg));
 }
 
-const DEVICE_DEFAULTS = { theme: 'system', text: 'm', motion: 'system', start: 'home', palette: '8' };
+const DEVICE_DEFAULTS = { theme: 'light', text: 'm', motion: 'system', start: 'home', palette: '0' };
+// The app was renamed Verity with new colours: start everyone once on the new look (light, Verity colours).
+if (store.get('pref:brand') !== 'verity') {
+  try { localStorage.removeItem('pref:theme'); localStorage.removeItem('pref:palette'); } catch { /* storage unavailable */ }
+  store.set('pref:brand', 'verity');
+}
 const devicePref = (k) => store.get(`pref:${k}`, DEVICE_DEFAULTS[k]);
 function setDevicePref(k, v) { store.set(`pref:${k}`, v); applyDevicePrefs(); }
 function applyDevicePrefs() {
@@ -120,7 +126,7 @@ function applyDevicePrefs() {
   const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   applyPalette(dark);
   const pal = PALETTES[Number(devicePref('palette')) || 0];
-  document.querySelectorAll('meta[name=theme-color]').forEach((m) => { m.content = dark ? '#0f1118' : pal.bg; });
+  document.querySelectorAll('meta[name=theme-color]').forEach((m) => { m.content = dark ? '#0b1026' : pal.bg; });
 }
 applyDevicePrefs();
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyDevicePrefs);
@@ -456,7 +462,7 @@ document.addEventListener('click', async (e) => {
   if (sh) {
     const url = `${location.origin}/#/note/${sh.dataset.share}`;
     try {
-      if (navigator.share) await navigator.share({ title: 'An owner on Two Years Later', url });
+      if (navigator.share) await navigator.share({ title: 'An owner on Verity', url });
       else { await navigator.clipboard.writeText(url); toast('Link copied'); }
     } catch { /* closed the share sheet */ }
     return;
@@ -1982,7 +1988,7 @@ async function viewSettings() {
     'Your email is never shown. You can switch back to anonymous at any time.') : '';
 
   const appearance = setGroup('appearance', 'Appearance', `
-      ${setRow('Theme', 'System follows your device’s light or dark mode.', setSeg('p-theme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], devicePref('theme'), 'Theme'))}
+      ${setRow('Theme', 'Light is the default. System follows your device’s light or dark mode.', setSeg('p-theme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], devicePref('theme'), 'Theme'))}
       <div class="set-row col"><div class="set-txt"><b>Colours</b><span id="p-pal-name">${esc(PALETTES[Number(devicePref('palette')) || 0].name)}</span></div>
         <div class="pal-grid set-pal" id="p-pal" role="group" aria-label="Colours">${PALETTES.map((pl, i) => `<button type="button" class="pal-opt" data-v="${i}" aria-pressed="${i === (Number(devicePref('palette')) || 0)}" aria-label="${esc(pl.name)}" title="${esc(pl.name)}"><span class="pal-sw" data-i="${i}"><i></i><i></i><i></i><i></i></span><span class="pal-num">${esc(pl.name.split(' & ')[0])}</span></button>`).join('')}</div></div>
       ${setRow('Text size', '', setSeg('p-text', [['s', 'A', 'Small'], ['m', 'A', 'Medium'], ['l', 'A', 'Large'], ['xl', 'A', 'Extra large']], devicePref('text'), 'Text size'))}

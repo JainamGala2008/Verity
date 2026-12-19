@@ -1,4 +1,4 @@
-# Putting Two Years Later online
+# Putting Verity online
 
 The app is one Node process with a SQLite database on disk. It needs three things from a host:
 **one always-on machine**, **a persistent disk** mounted at `/data`, and **HTTPS** in front.
@@ -9,12 +9,12 @@ One small machine handles tens of thousands of users.
 
 ## What you need to set up (only you can do these)
 
-1. **A domain**, e.g. `twoyearslater.app`.
+1. **A domain**, e.g. `yourdomain.com`.
 2. **An email service** for sign-in codes. Either:
    - **Resend** (resend.com): add your domain, add the DNS records it shows you, create an API key.
    - **Postmark** (postmarkapp.com): create a server, add your domain as a sender signature (DNS records), copy the Server API token.
 
-   Then send from an address on that domain, e.g. `Two Years Later <codes@twoyearslater.app>`.
+   Then send from an address on that domain, e.g. `Verity <codes@yourdomain.com>`.
 3. **A host** with a persistent disk: Fly.io, Railway, Render, or any server with Docker.
 
 ## Settings
@@ -23,11 +23,11 @@ All settings are environment variables. `.env.example` lists them. The required 
 
 | Variable | Example |
 |---|---|
-| `BASE_URL` | `https://twoyearslater.app` |
+| `BASE_URL` | `https://yourdomain.com` |
 | `EMAIL_PROVIDER` | `resend` or `postmark` |
 | `EMAIL_API_KEY` | from the email service (keep it secret) |
-| `EMAIL_FROM` | `Two Years Later <codes@twoyearslater.app>` |
-| `VAPID_SUBJECT` | `mailto:you@twoyearslater.app` |
+| `EMAIL_FROM` | `Verity <codes@yourdomain.com>` |
+| `VAPID_SUBJECT` | `mailto:you@yourdomain.com` |
 | `TRUST_PROXY` | `1` on Fly.io, Railway and Render |
 
 If any of these are missing or wrong, the app refuses to start and says which one, rather than running half-broken.
@@ -38,9 +38,9 @@ Sample data is off on the live site unless you set `DEMO_MODE=1`.
 ```
 fly launch --no-deploy --copy-config   # after copying fly.toml.example to fly.toml and editing app/region
 fly volumes create tyl_data --size 1
-fly secrets set BASE_URL=https://twoyearslater.app EMAIL_PROVIDER=resend EMAIL_API_KEY=... EMAIL_FROM="Two Years Later <codes@twoyearslater.app>" VAPID_SUBJECT=mailto:you@twoyearslater.app
+fly secrets set BASE_URL=https://yourdomain.com EMAIL_PROVIDER=resend EMAIL_API_KEY=... EMAIL_FROM="Verity <codes@yourdomain.com>" VAPID_SUBJECT=mailto:you@yourdomain.com
 fly deploy
-fly certs add twoyearslater.app        # then add the DNS records it prints
+fly certs add yourdomain.com        # then add the DNS records it prints
 ```
 
 ## Railway / Render
@@ -52,11 +52,11 @@ Keep the service always on (no sleeping on idle): notifications and backups run 
 ## Any server with Docker
 
 ```
-docker build -t two-years-later .
-docker run -d --name tyl --restart unless-stopped -p 8080:8080 -v tyl_data:/data --env-file .env two-years-later
+docker build -t verity .
+docker run -d --name tyl --restart unless-stopped -p 8080:8080 -v tyl_data:/data --env-file .env verity
 ```
 
-Put a reverse proxy with HTTPS in front (Caddy is the simplest: `twoyearslater.app { reverse_proxy localhost:8080 }`).
+Put a reverse proxy with HTTPS in front (Caddy is the simplest: `yourdomain.com { reverse_proxy localhost:8080 }`).
 
 ## Moving your local data across (optional)
 

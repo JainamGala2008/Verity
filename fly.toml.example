@@ -1,6 +1,6 @@
 # Example Fly.io config. Copy to fly.toml and change `app` and `primary_region`.
 # Secrets (EMAIL_API_KEY etc.) go in with `fly secrets set`, not in this file.
-app = "two-years-later"
+app = "verity"
 primary_region = "bom"
 
 [build]

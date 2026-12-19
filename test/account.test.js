@@ -37,7 +37,7 @@ test('download my data has everything about the account, and only that account',
     await fullOwner(a, 'a@example.com');
     await fullOwner(b, 'b@example.com');
     const res = await fetch(`${s.origin}/api/export`, { headers: { Cookie: [...a.jar].map(([k, v]) => `${k}=${v}`).join('; ') } });
-    assert.match(res.headers.get('content-disposition'), /attachment; filename="two-years-later-\d{4}-\d{2}-\d{2}\.json"/);
+    assert.match(res.headers.get('content-disposition'), /attachment; filename="verity-\d{4}-\d{2}-\d{2}\.json"/);
     const x = await res.json();
     assert.equal(x.account.email, 'a@example.com');
     assert.equal(x.settings.maxPerWeek, 2);

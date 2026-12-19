@@ -8,14 +8,14 @@
 
   globalThis.TYL_CARD_CSS = `
     :host, .tyl { all: initial; }
-    .tyl { --bg:#ffffff; --ink:#15192b; --ink2:#545a6e; --line:#e4e0d8; --soft:#f5f3ef; --accent:#f0582a; --mint:#0a6b57; --warn:#b23a12; --sun:#fff3cc; --sunText:#7a5800;
+    .tyl { --bg:#ffffff; --ink:#121a3d; --ink2:#4b5677; --line:#dde4ec; --soft:#f3f6f9; --accent:#1c4c88; --mint:#0a625c; --warn:#b23a12; --sun:#fff3cc; --sunText:#7a5800;
       font: 14px/1.45 -apple-system, "Segoe UI", system-ui, Roboto, Arial, sans-serif; color: var(--ink); display: block; }
-    @media (prefers-color-scheme: dark) { .tyl { --bg:#181b25; --ink:#f2f3f7; --ink2:#b4b8c6; --line:#2a2f3d; --soft:#222634; --accent:#ff7a4d; --mint:#7ee6cf; --warn:#ffab8c; --sun:#3a3014; --sunText:#ffe08a; } }
+    @media (prefers-color-scheme: dark) { .tyl { --bg:#131a35; --ink:#eef2fb; --ink2:#b3bbd3; --line:#242e50; --soft:#1b2445; --accent:#ffc857; --mint:#8ee8de; --warn:#ffab8c; --sun:#3a3014; --sunText:#ffe08a; } }
     .tyl * { box-sizing: border-box; }
     .box { background: var(--bg); border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .18); width: 300px; }
     .head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .logo { width: 24px; height: 24px; border-radius: 8px; background: #15192b; color: #f5f3ef; display: grid; place-items: center; font-weight: 800; font-size: 11px; position: relative; flex: none; }
-    .logo::after { content: ""; position: absolute; right: -2px; top: -2px; width: 8px; height: 8px; border-radius: 50%; background: #f0582a; }
+    .logo { width: 24px; height: 24px; border-radius: 8px; background: linear-gradient(135deg, #1c1a64, #16406f 50%, #0e777b); color: #ffffff; display: grid; place-items: center; font-weight: 800; font-size: 13px; position: relative; flex: none; }
+    .logo::after { content: ""; position: absolute; right: -2px; top: -2px; width: 8px; height: 8px; border-radius: 50%; background: #ffc857; }
     .brand { font-weight: 800; font-size: 13px; letter-spacing: -.01em; flex: 1; }
     .x { border: 0; background: transparent; color: var(--ink2); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 8px; }
     .x:hover { background: var(--soft); }
@@ -42,7 +42,7 @@
     const m = result && result.match;
     if (!m) return null;
     const h = m.headline;
-    const head = `<div class="head"><span class="logo">2y</span><span class="brand">Two Years Later</span>${closable ? '<button class="x" data-close aria-label="Close">×</button>' : ''}</div>`;
+    const head = `<div class="head"><span class="logo">V</span><span class="brand">Verity</span>${closable ? '<button class="x" data-close aria-label="Close">×</button>' : ''}</div>`;
     const name = `<p class="name">${esc(m.name)}${m.sample ? '<span class="tag">sample data</span>' : ''}</p>`;
     const body = h
       ? `<div class="nums">
@@ -60,6 +60,6 @@
     const m = result && result.match;
     if (!m) return null;
     const h = m.headline;
-    return `<span class="logo">2y</span>${h ? `<span class="score">${pct(h.rebuy)}</span> would buy again after ${esc(h.label)}` : '<span class="score new">Too new to trust</span>'}`;
+    return `<span class="logo">V</span>${h ? `<span class="score">${pct(h.rebuy)}</span> would buy again after ${esc(h.label)}` : '<span class="score new">Too new to trust</span>'}`;
   };
 })();

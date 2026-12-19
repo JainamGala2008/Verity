@@ -1,11 +1,11 @@
 // Caches the app shell so it opens offline. API calls always go to the network.
-const CACHE = 'tyl-shell-v17';
+const CACHE = 'verity-shell-v18';
 
 // ---------- push notifications ----------
 self.addEventListener('push', (e) => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch { /* not JSON */ }
-  e.waitUntil(self.registration.showNotification(data.title || 'Two Years Later', {
+  e.waitUntil(self.registration.showNotification(data.title || 'Verity', {
     body: data.body || 'A check-in is ready.',
     tag: data.tag || 'tyl',
     icon: '/icon.svg',

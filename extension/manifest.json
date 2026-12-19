@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Two Years Later",
-  "short_name": "2 Years Later",
+  "name": "Verity",
+  "short_name": "Verity",
   "version": "0.1.0",
   "description": "While you shop: how a product holds up after a year or two, from the people who bought it.",
   "icons": {
@@ -11,7 +11,7 @@
     "128": "icons/128.png"
   },
   "action": {
-    "default_title": "Two Years Later: how does this hold up?",
+    "default_title": "Verity: how does this hold up?",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/16.png",
@@ -69,7 +69,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "extension@two-years-later.invalid",
+      "id": "extension@verity.invalid",
       "strict_min_version": "121.0"
     }
   },

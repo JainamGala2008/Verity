@@ -1,45 +1,38 @@
-// Draws the toolbar icons (navy tile, "2y", orange dot) as PNGs with no dependencies.
+// Draws the toolbar icons (the Verity logo: navy-to-teal tile, white V, amber dot) as PNGs with no dependencies.
 // Run: node extension/make-icons.js
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const GLYPHS = { // 5×7
-  '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
-  'y': ['00000', '00000', '10001', '10001', '01111', '00001', '01110'],
+// Same shapes as public/icon.svg, on a 512-unit grid.
+const lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const TILE = [[28, 26, 100], [22, 64, 111], [14, 119, 123]], AMBER = [255, 200, 87], V_TOP = [255, 255, 255], V_BOTTOM = [205, 243, 238];
+const segDist = (px, py, ax, ay, bx, by) => {
+  const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(px - ax - t * dx, py - ay - t * dy);
 };
-const NAVY = [21, 25, 43], CREAM = [245, 243, 239], ORANGE = [240, 88, 42];
 
 function draw(size) {
   const px = new Float32Array(size * size * 4);
-  const set = (x, y, c, a = 1) => { const i = (y * size + x) * 4; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = Math.max(px[i + 3], a); };
-  const S = 4; // supersampling
-  const r = size * 0.24;
-  const inRounded = (x, y) => { const cx = Math.min(Math.max(x, r), size - r), cy = Math.min(Math.max(y, r), size - r); return (x - cx) ** 2 + (y - cy) ** 2 <= r * r; };
-  const dot = { x: size * 0.8, y: size * 0.2, r: size * 0.15 };
-  const cell = size * 0.062, textW = 11 * cell, x0 = (size - textW) / 2 - size * 0.03, y0 = size * 0.33;
-  const inText = (x, y) => {
-    const gx = Math.floor((x - x0) / cell), gy = Math.floor((y - y0) / cell);
-    if (gy < 0 || gy > 6) return false;
-    if (gx >= 0 && gx < 5) return GLYPHS['2'][gy][gx] === '1';
-    if (gx >= 6 && gx < 11) return GLYPHS.y[gy][gx - 6] === '1';
-    return false;
-  };
+  const S = 4, k = 512 / size;
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    let tile = 0, text = 0, d = 0;
+    let acc = [0, 0, 0], cover = 0;
     for (let sy = 0; sy < S; sy++) for (let sx = 0; sx < S; sx++) {
-      const fx = x + (sx + 0.5) / S, fy = y + (sy + 0.5) / S;
-      const inDot = (fx - dot.x) ** 2 + (fy - dot.y) ** 2 <= dot.r ** 2;
-      if (inDot) d++;
-      else if (inRounded(fx, fy)) { tile++; if (inText(fx, fy)) text++; }
+      const u = (x + (sx + 0.5) / S) * k, v = (y + (sy + 0.5) / S) * k;
+      const cx = Math.min(Math.max(u, 120), 392), cy = Math.min(Math.max(v, 120), 392);
+      if ((u - cx) ** 2 + (v - cy) ** 2 > 120 * 120) continue;
+      const t = (u + v) / 1024;
+      let c = t < 0.5 ? lerp(TILE[0], TILE[1], t * 2) : lerp(TILE[1], TILE[2], (t - 0.5) * 2);
+      const dDot = Math.hypot(u - 378, v - 126);
+      if (dDot < 96) c = lerp(c, AMBER, 0.45 * (1 - dDot / 96) ** 2);
+      const dV = Math.min(segDist(u, v, 136, 165, 256, 362), segDist(u, v, 256, 362, 378, 165));
+      if (dV <= 25) c = lerp(V_TOP, V_BOTTOM, Math.max(0, Math.min(1, (v - 140) / 247)));
+      if (dDot <= 39.5) c = AMBER;
+      acc = acc.map((a, i) => a + c[i]); cover++;
     }
-    const n = S * S;
-    const cover = (tile + d) / n;
     if (!cover) continue;
-    const mix = (a, b, t) => a.map((v, i) => v * (1 - t) + b[i] * t);
-    let c = tile ? mix(NAVY, CREAM, text / tile) : ORANGE;
-    if (tile && d) c = mix(c, ORANGE, d / (tile + d));
-    set(x, y, c, cover);
+    const i = (y * size + x) * 4;
+    px[i] = acc[0] / cover; px[i + 1] = acc[1] / cover; px[i + 2] = acc[2] / cover; px[i + 3] = cover / (S * S);
   }
   return px;
 }
