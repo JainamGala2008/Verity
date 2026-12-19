@@ -9,6 +9,7 @@ const { createSocial, seedSocial, cleanText: cleanPost } = require('./lib/social
 const { seedStories } = require('./lib/seed-stories');
 const { importJson } = require('./lib/import-json');
 const { seed, DEMO_VERSION } = require('./lib/seed');
+const { clientIp } = require('./lib/client-ip');
 const { CATEGORIES, getCategory } = require('./lib/categories');
 const { DAY, CHECKPOINTS, checkpointState } = require('./lib/checkpoints');
 const { productCard, productSummary, indexDb } = require('./lib/aggregate');
@@ -161,7 +162,9 @@ function createApp(options = {}) {
     localUserId: LOCAL_USER,
     showCodes: showCodes && demo, // never without sample data on
   });
-  const ipOf = (req) => (trustProxy && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || '';
+  // trustProxy: how many proxies sit in front of the app (true counts as one). See lib/client-ip.js.
+  const hops = trustProxy === true ? 1 : Number(trustProxy) || 0;
+  const ipOf = (req) => clientIp(req, hops);
 
   // Writes must come from this app's own pages: a JSON request whose Origin is our own address.
   // Browsers won't let another site send that, so it can't make you add, answer or delete anything.

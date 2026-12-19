@@ -28,7 +28,7 @@ All settings are environment variables. `.env.example` lists them. The required 
 | `EMAIL_API_KEY` | from the email service (keep it secret) |
 | `EMAIL_FROM` | `Verity <codes@yourdomain.com>` |
 | `VAPID_SUBJECT` | `mailto:you@yourdomain.com` |
-| `TRUST_PROXY` | `1` on Fly.io, Railway and Render |
+| `TRUST_PROXY` | how many proxies sit in front of the app: `1` for a single load balancer such as Fly.io's (check your host's docs). Too high and visitors can fake their address to dodge rate limits; too low and every visitor shares the proxy's address and one limit |
 
 If any of these are missing or wrong, the app refuses to start and says which one, rather than running half-broken.
 Sample data is off on the live site unless you set `DEMO_MODE=1`.
