@@ -252,7 +252,9 @@ function createApp(options = {}) {
   }
 
   // Validates and builds a new owned item. With dryRun, no product or receipt is created.
-  // Verification: a receipt photo or an order email file counts as proof of purchase; pasted text doesn't.
+  // Verification: only a receipt photo counts as proof of purchase. Email imports don't: the email
+  // is read in the browser and never sent here, so the server can't check it, and `source` is
+  // just what the browser says (anyone could send source: 'email' with made-up purchases).
   function buildItem(userId, body, source, { dryRun = false } = {}) {
     const pricePaid = Number(body.pricePaid);
     if (!(pricePaid > 0) || pricePaid > 1e8) bad('Enter the price you paid');
@@ -279,8 +281,8 @@ function createApp(options = {}) {
       timeCapsule: cleanText(body.timeCapsule, 500) || null,
       prediction: body.prediction === 'yes' || body.prediction === 'no' ? body.prediction : null,
       status: 'owned',
-      verified: !!receipt || source === 'email',
-      verifiedBy: receipt ? 'receipt' : source === 'email' ? 'email' : null,
+      verified: !!receipt,
+      verifiedBy: receipt ? 'receipt' : null,
     };
   }
 

@@ -22,7 +22,7 @@ test('migrations run once and are recorded', () => {
   openDb(file).close();
   const repo = openDb(file);
   const rows = repo.sql.prepare('SELECT version FROM schema_migrations').all();
-  assert.deepEqual(rows.map((r) => r.version), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(rows.map((r) => r.version), [1, 2, 3, 4, 5, 6, 7, 8]);
   repo.close();
 });
 
@@ -72,7 +72,9 @@ test('importing an old db.json keeps everything: owner data, settings, views, no
   assert.equal(counts.items, json.items.length);
 
   const strip = (o) => JSON.parse(JSON.stringify(o));
-  assert.deepStrictEqual(strip(repo.listItemsForUser('me')), strip(json.items.filter((i) => i.userId === 'me').map((i) => ({ ...i, demo: false }))));
+  // Everything kept as it was, except "verified by email", which is no longer trusted (migration 8).
+  const unEmail = (i) => (i.verifiedBy === 'email' ? { ...i, verified: false, verifiedBy: null } : i);
+  assert.deepStrictEqual(strip(repo.listItemsForUser('me')), strip(json.items.filter((i) => i.userId === 'me').map((i) => ({ ...unEmail(i), demo: false }))));
   assert.deepStrictEqual(repo.listCheckinsForUser('me'), json.checkins.filter((c) => c.itemId === 'm1'));
   assert.deepStrictEqual(repo.listBreaksForUser('me'), json.breaks.filter((x) => x.itemId === 'm1'));
   assert.deepStrictEqual(repo.getSettings('me'), { ...json.settings, notify: { ...json.settings.notify, until: 21 }, defaults: { returnWindowDays: 7, warrantyMonths: 12 }, privacy: { shareNotes: true, takeQuestions: true } }, 'old settings kept, new ones at their defaults');
@@ -80,9 +82,10 @@ test('importing an old db.json keeps everything: owner data, settings, views, no
   assert.deepStrictEqual(repo.listSubs('me'), json.pushSubs);
   assert.deepStrictEqual(repo.listPushLog('me'), json.pushLog);
 
-  // Cards for the imported data still match the old computation.
+  // Cards for the imported data still match the old computation (with email no longer verifying).
+  const jsonNow = { ...json, items: json.items.map(unEmail) };
   for (const id of ['sitwell-ergo', 'u-kettle', 'foldone-14-2026']) {
-    assert.deepStrictEqual(productCard(repo.cardScope(id), id, NOW), productCard(json, id, NOW));
+    assert.deepStrictEqual(productCard(repo.cardScope(id), id, NOW), productCard(jsonNow, id, NOW));
   }
   // The owner's Today view works from the database.
   const me = meView(repo, 'me', NOW);

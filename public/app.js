@@ -773,7 +773,7 @@ async function viewProduct(id) {
             ${s.costPerUse != null ? `<div class="fact"><span>Typical cost per ${esc(s.costPerUseUnit)} (owners still using it)</span><span>${rupees(s.costPerUse)}</span></div>` : ''}
             ${s.silentShare != null ? `<div class="fact"><span>Owners who stopped answering by ${esc(s.label)} (not counted above)</span><span>${pct(s.silentShare)}</span></div>` : ''}
           </div>
-          <p class="tiny mt mb0">Based on ${s.n} owners at ${esc(s.label)}, ${s.verified} with a verified purchase (verified answers count double). ± is the 95% margin of error.</p>
+          <p class="tiny mt mb0">Based on ${s.n} owners at ${esc(s.label)}, ${s.verified} with a verified purchase (a receipt photo; their answers count double). Each range is where the real figure most likely sits (95% confidence).</p>
         </div>`;
       if (card.regret) {
         const drop = card.regret.from - card.regret.to;
@@ -1374,7 +1374,7 @@ async function viewItem(id) {
     ${returnEnd ? `<div class="fact"><span>Return window</span><span>${returnEnd > new Date() ? `until ${fmtDate(returnEnd)}` : 'closed'}</span></div>` : ''}
     ${warrantyEnd ? `<div class="fact"><span>Warranty</span><span>${warrantyEnd > new Date() ? `until ${fmtDate(warrantyEnd)}` : `ended ${fmtDate(warrantyEnd)}`}</span></div>` : ''}
     ${i.merchant ? `<div class="fact"><span>Bought from</span><span>${esc(i.merchant)}</span></div>` : ''}
-    <div class="fact"><span>Receipt</span><span>${i.receipt ? `<a href="/api/receipts/${encodeURIComponent(i.receipt)}" target="_blank" rel="noopener">View</a>` : `${i.verifiedBy === 'email' ? 'Verified by order email · ' : ''}<label class="linkbtn">Add photo<input type="file" id="addreceipt" accept="image/*" hidden></label>`}</span></div>
+    <div class="fact"><span>Receipt</span><span>${i.receipt ? `<a href="/api/receipts/${encodeURIComponent(i.receipt)}" target="_blank" rel="noopener">View</a>` : `<label class="linkbtn">Add photo<input type="file" id="addreceipt" accept="image/*" hidden></label>`}</span></div>
   </div></div>`;
 
   if (i.capsule) {
@@ -1549,6 +1549,7 @@ async function viewImport() {
     <a href="#/stuff" class="back">${icon('back')}Your stuff</a>
     <h1 class="mt">Find past purchases in your email</h1>
     <p class="muted">Order confirmations already know what you bought, when, and for how much. Your email is read here, in this browser. Nothing is uploaded except the purchases you tick on the next screen.</p>
+    <p class="small muted">Because your emails never leave this device, we can't check them, so imported purchases aren't marked as verified. Add a receipt photo to any of them later to verify it.</p>
 
     <div class="card">
       <h3>Your whole mailbox (.mbox file)</h3>
@@ -1574,7 +1575,6 @@ async function viewImport() {
       <h3>Paste one email</h3>
       <textarea id="paste" placeholder="Paste the subject line, then the email text"></textarea>
       <button class="btn secondary mt" id="parsepaste">Find the purchase</button>
-      <p class="tiny mt mb0">Pasted purchases aren't marked as verified, because pasted text can't be checked.</p>
     </div>
     <div id="status" role="status" aria-live="polite"></div>`;
 
