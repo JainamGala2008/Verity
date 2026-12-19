@@ -53,8 +53,8 @@
           <div class="n bad"><b>${oneIn(h.broke)}</b><span>major problem</span>${sim}</div>
           <div class="n"><b>${pct(h.rebuy)}</b><span>would buy again</span>${sim}</div>
         </div>
-        ${m.sample ? `<p class="meta"><b>Simulated:</b> these owners and numbers are made up for the Verity demo. They are not real data about this product.</p>` : `<p class="meta">From ${h.n} owners at ${esc(h.label)}. Not launch-week stars.</p>`}`
-      : `<div class="warn"><b>Too new to trust.</b> Not enough owners have had it long enough for honest numbers${m.owners ? ` (${m.owners} so far)` : ''}.</div>`;
+        ${m.sample ? `<p class="meta"><b>Simulated:</b> these owners and numbers are made up for the Verity demo. They are not real data about this product.</p>` : `<p class="meta">From ${esc(h.n)} owners at ${esc(h.label)}. Not launch-week stars.</p>`}`
+      : `<div class="warn"><b>Too new to trust.</b> Not enough owners have had it long enough for honest numbers${m.owners ? ` (${esc(m.owners)} so far)` : ''}.</div>`;
     return `${head}${name}${body}<a class="go" href="${esc(productUrl(result.appUrl, m.id))}" target="_blank" rel="noopener">See what owners say</a>`;
   };
 

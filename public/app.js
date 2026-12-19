@@ -40,7 +40,7 @@ const fmtMonth = (iso) => new Date(iso).toLocaleDateString('en-IN', { month: 'lo
 const today = () => new Date().toISOString().slice(0, 10);
 
 function ownedFor(days) {
-  if (days < 31) return `${days} day${days === 1 ? '' : 's'}`;
+  if (days < 31) return `${esc(days)} day${days === 1 ? '' : 's'}`;
   const months = Math.floor(days / 30.44);
   const y = Math.floor(months / 12), m = months % 12;
   if (!y) return `${m} month${m === 1 ? '' : 's'}`;
@@ -264,7 +264,7 @@ const ICONS = {
   furniture: '<path d="M5.5 11V8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v3"/><path d="M3 11.5a2 2 0 0 1 4 0V13h10v-1.5a2 2 0 0 1 4 0V17H3zM5 17v2.5M19 17v2.5"/>',
   other: '<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
 };
-const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.other}</svg>`;
+const icon = (name, cls = '') => `<svg class="i ${esc(cls)}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.other}</svg>`;
 const catIcon = (id, cls = '') => icon(ICONS[id] ? id : 'other', cls);
 
 function ago(iso) {
@@ -284,9 +284,9 @@ function avatar(who, size = '') {
   if (who && who.handle) {
     let h = 0; for (const ch of who.handle) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     const initials = (who.name || who.handle).split(/[\s_.]+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join('');
-    return `<a class="pav ${size} t-${AV_TONES[h % AV_TONES.length]}" href="#/u/${encodeURIComponent(who.handle)}" aria-label="${esc(who.name)}">${esc(initials)}</a>`;
+    return `<a class="pav ${esc(size)} t-${AV_TONES[h % AV_TONES.length]}" href="#/u/${encodeURIComponent(who.handle)}" aria-label="${esc(who.name)}">${esc(initials)}</a>`;
   }
-  return `<span class="pav ${size} anon">${who && who.label && who.label.startsWith('Owner') ? icon('verified') : icon('user')}</span>`;
+  return `<span class="pav ${esc(size)} anon">${who && who.label && who.label.startsWith('Owner') ? icon('verified') : icon('user')}</span>`;
 }
 const personName = (who) => (who && who.handle
   ? `<a class="pname" href="#/u/${encodeURIComponent(who.handle)}"><b>${esc(who.name)}</b></a> <span class="phandle">@${esc(who.handle)}</span>`
@@ -301,8 +301,8 @@ function commentHTML(c, child = false) {
       ${stanceChip(c.stance)}
       <p>${esc(c.text)}</p>
       <div class="cacts">
-        ${c.yours ? `<span class="cact" title="Likes on yours">${icon('heart')}<span>${c.likes}</span></span>`
-          : `<button class="cact ${c.liked ? 'on' : ''}" data-like="${esc(c.id)}" aria-pressed="${c.liked}" aria-label="Like">${icon('heart')}<span>${c.likes}</span></button>`}
+        ${c.yours ? `<span class="cact" title="Likes on yours">${icon('heart')}<span>${esc(c.likes)}</span></span>`
+          : `<button class="cact ${c.liked ? 'on' : ''}" data-like="${esc(c.id)}" aria-pressed="${esc(c.liked)}" aria-label="Like">${icon('heart')}<span>${esc(c.likes)}</span></button>`}
         <button class="cact" data-replyto="${esc(child ? c.parentId : c.id)}" data-name="${esc(c.who.handle ? '@' + c.who.handle : c.who.name)}">Reply</button>
         ${c.yours ? `<button class="cact" data-del-reply="${esc(c.id)}">Delete</button>` : `<button class="cact" data-report="reply" data-id="${esc(c.id)}">Report</button>`}
       </div>
@@ -340,7 +340,7 @@ document.addEventListener('click', async (e) => {
   } catch (err) { toast(err.message); }
   b.disabled = false;
 });
-const followBtn = (handle, following, cls = 'sm') => `<button class="btn ${cls} ${following ? 'secondary' : ''}" data-follow="${esc(handle)}" aria-pressed="${following}">${following ? 'Following' : 'Follow'}</button>`;
+const followBtn = (handle, following, cls = 'sm') => `<button class="btn ${esc(cls)} ${following ? 'secondary' : ''}" data-follow="${esc(handle)}" aria-pressed="${esc(following)}">${following ? 'Following' : 'Follow'}</button>`;
 
 function reviewersBlock(list) {
   if (!list.length) return '';
@@ -350,7 +350,7 @@ function reviewersBlock(list) {
         ${avatar({ handle: r.handle, name: r.name }, 'lg')}
         <a href="#/u/${encodeURIComponent(r.handle)}" class="rev-name"><b>${esc(r.name)}</b><span>@${esc(r.handle)}</span></a>
         <p class="tiny">${esc(r.bio)}</p>
-        <span class="tiny"><b data-followers="${esc(r.handle)}">${r.followers}</b> followers</span>
+        <span class="tiny"><b data-followers="${esc(r.handle)}">${esc(r.followers)}</b> followers</span>
         ${followBtn(r.handle, r.following)}
       </div>`).join('')}</div>`;
 }
@@ -367,16 +367,16 @@ async function viewProfile(handle) {
       </div>
       ${p.bio ? `<p class="prof-bio">${esc(p.bio)}</p>` : ''}
       <div class="prof-stats">
-        <div><b>${p.stats.notes}</b><span>reviews</span></div>
-        <div><b>${p.stats.helpful}</b><span>helpful votes</span></div>
-        <div><b data-followers="${esc(p.handle)}">${p.stats.followers}</b><span>followers</span></div>
-        <div><b>${p.stats.following}</b><span>following</span></div>
+        <div><b>${esc(p.stats.notes)}</b><span>reviews</span></div>
+        <div><b>${esc(p.stats.helpful)}</b><span>helpful votes</span></div>
+        <div><b data-followers="${esc(p.handle)}">${esc(p.stats.followers)}</b><span>followers</span></div>
+        <div><b>${esc(p.stats.following)}</b><span>following</span></div>
       </div>
       ${p.badges.length ? `<div class="verdicts">${p.badges.map((b) => `<span class="chip lilac" title="${esc(b.why)}">${icon('sparkle')}${esc(b.label)}</span>`).join('')}</div>` : ''}
       <div class="row mt">${p.yours ? '<a class="btn sm secondary" href="#/settings">Edit profile</a>' : followBtn(p.handle, p.following, '')}</div>
       <p class="tiny mb0">Joined ${fmtMonth(p.joined)}. Only reviews written after living with something, at 3 months, 1 year and 2 years.</p>
     </section>
-    <div class="sec"><h2>Reviews</h2><span class="tiny">${p.stats.notes}</span></div>
+    <div class="sec"><h2>Reviews</h2><span class="tiny">${esc(p.stats.notes)}</span></div>
     <div>${p.posts.length ? p.posts.map((x) => postHTML(x)).join('') : '<div class="feed-end"><b>No public reviews yet</b></div>'}</div>`;
 }
 
@@ -406,11 +406,11 @@ function postHTML(p, { full = false, showProduct = true } = {}) {
     ${p.media && p.media.length ? mediaHTML(p.media, full) : ''}
     <div class="actions">
       ${voteBtn('note', p)}
-      ${full ? '' : `<a class="act" href="#/note/${encodeURIComponent(p.id)}">${icon('msg')}${p.replies ? `<span>${p.replies}</span> ${p.replies === 1 ? 'comment' : 'comments'}` : 'Comment'}</a>`}
+      ${full ? '' : `<a class="act" href="#/note/${encodeURIComponent(p.id)}">${icon('msg')}${p.replies ? `<span>${esc(p.replies)}</span> ${p.replies === 1 ? 'comment' : 'comments'}` : 'Comment'}</a>`}
       <button class="act right" data-share="${esc(p.id)}" aria-label="Share">${icon('share')}</button>
       ${full && !p.yours ? `<button class="act" data-report="note" data-id="${esc(p.id)}" aria-label="Report">${icon('flag')}</button>` : ''}
     </div>
-    ${!full && p.topComment ? `<a class="peek" href="#/note/${encodeURIComponent(p.id)}">${avatar(p.topComment.who, 'sm')}<span><b>${esc(p.topComment.who.handle ? '@' + p.topComment.who.handle : p.topComment.who.name)}</b> ${p.topComment.stance === 'agree' ? '<i class="st ok">agrees</i> ' : p.topComment.stance === 'disagree' ? '<i class="st bad">disagrees</i> ' : ''}${esc(p.topComment.text)}</span></a>${p.replies > 1 ? `<a class="peek-all" href="#/note/${encodeURIComponent(p.id)}">View all ${p.replies} comments</a>` : ''}` : ''}
+    ${!full && p.topComment ? `<a class="peek" href="#/note/${encodeURIComponent(p.id)}">${avatar(p.topComment.who, 'sm')}<span><b>${esc(p.topComment.who.handle ? '@' + p.topComment.who.handle : p.topComment.who.name)}</b> ${p.topComment.stance === 'agree' ? '<i class="st ok">agrees</i> ' : p.topComment.stance === 'disagree' ? '<i class="st bad">disagrees</i> ' : ''}${esc(p.topComment.text)}</span></a>${p.replies > 1 ? `<a class="peek-all" href="#/note/${encodeURIComponent(p.id)}">View all ${esc(p.replies)} comments</a>` : ''}` : ''}
   </article>`;
 }
 // A post's photos and video. In the feed: up to 4 tiles, the video first, captions on the post page.
@@ -420,7 +420,7 @@ function mediaHTML(media, full) {
   const list = [...media].sort((a, b) => (a.kind === b.kind ? a.position - b.position : a.kind === 'video' ? -1 : 1)).slice(0, 5);
   const one = (m, i) => m.kind === 'video'
     ? `<figure class="m vid"><video controls playsinline preload="none" poster="${esc(m.poster || '')}" src="${esc(m.url)}" aria-label="${esc(m.caption || 'Owner video')}"></video>${full && m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}</figure>`
-    : `<figure class="m"><button class="zoom" data-zoom="${esc(m.url)}" data-cap="${esc(m.caption || '')}" aria-label="Open photo${m.caption ? ': ' + esc(m.caption) : ''}"><img src="${esc(m.url)}" alt="${esc(m.caption || 'Owner photo')}" loading="lazy" decoding="async" width="${m.width || 1200}" height="${m.height || 900}"></button>${full && m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}</figure>`;
+    : `<figure class="m"><button class="zoom" data-zoom="${esc(m.url)}" data-cap="${esc(m.caption || '')}" aria-label="Open photo${m.caption ? ': ' + esc(m.caption) : ''}"><img src="${esc(m.url)}" alt="${esc(m.caption || 'Owner photo')}" loading="lazy" decoding="async" width="${esc(m.width || 1200)}" height="${esc(m.height || 900)}"></button>${full && m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}</figure>`;
   return `<div class="media n${Math.min(list.length, 4)} ${list[0].kind === 'video' ? 'hasvid' : ''} ${full ? 'full' : ''}">${list.map(one).join('')}</div>`;
 }
 // Tap a photo to see it large.
@@ -440,8 +440,8 @@ document.addEventListener('click', (e) => {
   box.querySelector('.close').focus();
 });
 const voteBtn = (type, x) => x.yours
-  ? `<span class="act" title="Helpful votes on yours">${icon('up')}<span>${x.helpful}</span> Helpful</span>`
-  : `<button class="act ${x.voted ? 'on' : ''}" data-vote="${type}" data-id="${esc(x.id)}" aria-pressed="${x.voted}">${icon('up')}<span>${x.helpful}</span> Helpful</button>`;
+  ? `<span class="act" title="Helpful votes on yours">${icon('up')}<span>${esc(x.helpful)}</span> Helpful</span>`
+  : `<button class="act ${x.voted ? 'on' : ''}" data-vote="${esc(type)}" data-id="${esc(x.id)}" aria-pressed="${esc(x.voted)}">${icon('up')}<span>${esc(x.helpful)}</span> Helpful</button>`;
 
 async function mountFeed(el, { category = '', sort = 'top' } = {}) {
   let offset = 0;
@@ -522,13 +522,13 @@ async function viewHome() {
       html += `
         <div class="card" id="push-prompt">
           <h3>Want a nudge when a check-in opens?</h3>
-          <p class="small muted">At most ${me.week.cap === 1 ? 'one a week' : `${me.week.cap} a week`}, from ${new Date(2000, 0, 1, me.settings.notify.hour).toLocaleTimeString('en-IN', { hour: 'numeric' })} (you can change it), never after 9pm. Plus a heads-up before a return window or warranty runs out.</p>
+          <p class="small muted">At most ${me.week.cap === 1 ? 'one a week' : `${esc(me.week.cap)} a week`}, from ${new Date(2000, 0, 1, me.settings.notify.hour).toLocaleTimeString('en-IN', { hour: 'numeric' })} (you can change it), never after 9pm. Plus a heads-up before a return window or warranty runs out.</p>
           <div class="row"><button class="btn sm" id="push-yes">Turn on</button><button class="btn sm secondary" id="push-no">No thanks</button></div>
         </div>`;
     }
     if (me.reminders.length) {
       html += `<div class="sec"><h2>Worth a look</h2></div><div class="hscroll">${me.reminders.map((r) => `
-        <a class="reminder" href="#/item/${r.itemId}">
+        <a class="reminder" href="#/item/${encodeURIComponent(r.itemId)}">
           <span class="chip ${r.type === 'renewal' ? 'warn' : 'ok'}">${icon('clock')}${r.type === 'return' ? 'Return window' : r.type === 'warranty' ? 'Warranty' : 'Renewal'}</span>
           <div class="mt" style="margin-top:8px">${esc(r.text)}</div>
         </a>`).join('')}</div>`;
@@ -542,7 +542,7 @@ async function viewHome() {
       </div></div>
     <div class="catbar" role="group" aria-label="Category">
       <button data-cat="" aria-pressed="${!cat}">${icon('sparkle')}All</button>
-      ${S.meta.categories.filter((c) => c.id !== 'other').map((c) => `<button data-cat="${c.id}" aria-pressed="${cat === c.id}">${catIcon(c.id)}${esc(c.label.split(/ & |,/)[0])}</button>`).join('')}
+      ${S.meta.categories.filter((c) => c.id !== 'other').map((c) => `<button data-cat="${esc(c.id)}" aria-pressed="${cat === c.id}">${catIcon(c.id)}${esc(c.label.split(/ & |,/)[0])}</button>`).join('')}
     </div>
     <div id="feed"></div></section></div>`;
   $app.innerHTML = html;
@@ -577,7 +577,7 @@ function storiesRow(me) {
     .sort((a, b) => (b.state.due ? 1 : 0) - (a.state.due ? 1 : 0) || a.state.age - b.state.age).slice(0, 15);
   return `<div class="stories" aria-label="Your things">
     <a class="story add" href="#/add" data-action="add-sheet"><div class="ring"><div class="av">${icon('plus')}</div></div><span class="lbl">Add</span></a>
-    ${items.map((i) => `<a class="story ${i.state.due ? 'due' : ''}" href="#/${i.state.due ? 'checkin' : 'item'}/${i.id}">
+    ${items.map((i) => `<a class="story ${i.state.due ? 'due' : ''}" href="#/${i.state.due ? 'checkin' : 'item'}/${esc(i.id)}">
       <div class="ring"><div class="av t-${esc(i.category.id)}">${catIcon(i.category.id)}</div></div>
       <span class="lbl">${esc(shortName(i.product.name))}</span>${i.state.due ? `<small>${esc(i.state.due.label)}</small>` : ''}
     </a>`).join('')}
@@ -594,14 +594,14 @@ function checkinNudge(me) {
   }
   const next = me.items.find((i) => i.id === me.next);
   if (next && !me.week.done) {
-    return `<a class="nudge" href="#/checkin/${next.id}">
+    return `<a class="nudge" href="#/checkin/${encodeURIComponent(next.id)}">
       <span class="av t-${esc(next.category.id)}">${catIcon(next.category.id)}</span>
       <span class="body"><b>Your ${esc(shortName(next.product.name))}, ${esc(next.state.due.label)} on</b><span>3 quick questions · about 20 seconds</span></span>
       <span class="go">Reply</span>
     </a>`;
   }
   if (next && me.week.done) {
-    return `<div class="card soft mt"><b>That's it for this week.</b> <span class="small muted">You asked for ${me.week.cap} check-in${me.week.cap > 1 ? 's' : ''} a week. ${me.week.freshAt ? `The next one opens ${fmtDate(me.week.freshAt)}.` : ''} <a href="#/checkin/${next.id}">Answer another anyway</a> (${me.dueCount} waiting, no rush)</span></div>`;
+    return `<div class="card soft mt"><b>That's it for this week.</b> <span class="small muted">You asked for ${esc(me.week.cap)} check-in${me.week.cap > 1 ? 's' : ''} a week. ${me.week.freshAt ? `The next one opens ${fmtDate(me.week.freshAt)}.` : ''} <a href="#/checkin/${encodeURIComponent(next.id)}">Answer another anyway</a> (${esc(me.dueCount)} waiting, no rush)</span></div>`;
   }
   return '';
 }
@@ -692,7 +692,7 @@ async function viewShop() {
     <h1 class="mt">Before you buy</h1>
     <label class="search-pill">${icon('search')}<span class="sr-only">Search</span><input type="search" id="q" placeholder="What are you about to buy?" value="${esc(q)}" autocomplete="off"></label>
     <div class="tiles" role="group" aria-label="Categories">
-      ${cats.map((c) => `<button class="tile" data-cat="${c.id}" aria-pressed="${cat === c.id}"><div class="box t-${c.id}">${catIcon(c.id)}</div>${esc(c.label.split(/ & |,/)[0])}</button>`).join('')}
+      ${cats.map((c) => `<button class="tile" data-cat="${esc(c.id)}" aria-pressed="${cat === c.id}"><div class="box t-${esc(c.id)}">${catIcon(c.id)}</div>${esc(c.label.split(/ & |,/)[0])}</button>`).join('')}
     </div>
     <div id="results"></div>`;
   const load = async () => {
@@ -730,14 +730,14 @@ async function viewShop() {
 function productCard({ product, owners, headline }) {
   return `<a class="pcard" href="#/product/${encodeURIComponent(product.id)}">
     <div class="hero t-${esc(product.category)}">${catIcon(product.category)}<span class="chip">${pct(headline.rebuy)} would buy again${sim(product)}</span></div>
-    <div class="bd"><b>${esc(product.name)}</b><span class="tiny">${sim(product)} ${pct(headline.stillUsing)} still use it · ${oneIn(headline.broke)} had a major problem · ${owners} owners at ${esc(headline.label)}</span></div>
+    <div class="bd"><b>${esc(product.name)}</b><span class="tiny">${sim(product)} ${pct(headline.stillUsing)} still use it · ${oneIn(headline.broke)} had a major problem · ${esc(owners)} owners at ${esc(headline.label)}</span></div>
   </a>`;
 }
 
 function productRow({ product, owners, headline, category: catLabel }) {
   return `<a class="prow" href="#/product/${encodeURIComponent(product.id)}">
     <div class="thumb t-${esc(product.category)}">${catIcon(product.category)}</div>
-    <div class="bd"><b>${esc(product.name)}</b><span class="tiny">${esc(catLabel)} · ${owners} owner${owners === 1 ? '' : 's'}</span>
+    <div class="bd"><b>${esc(product.name)}</b><span class="tiny">${esc(catLabel)} · ${esc(owners)} owner${owners === 1 ? '' : 's'}</span>
       ${headline
         ? `<div class="nums">${sim(product)}<span><strong>${pct(headline.stillUsing)}</strong> still use it</span><span><strong>${oneIn(headline.broke)}</strong> major problem</span><span>at ${esc(headline.label)}</span></div>`
         : `<div class="nums"><span class="chip warn">Too new to trust</span></div>`}
@@ -761,7 +761,7 @@ async function viewProduct(id) {
       <section class="phero t-${esc(product.category)}">
         ${catIcon(product.category, 'big')}
         <h1>${esc(product.name)}</h1>
-        <div class="sub">${esc(card.category.label)} · ${card.owners} owner${card.owners === 1 ? '' : 's'} tracked</div>
+        <div class="sub">${esc(card.category.label)} · ${esc(card.owners)} owner${card.owners === 1 ? '' : 's'} tracked</div>
         ${product.demo ? `<p class="sim-note">${SIM} These owners and every number on this page are made up for the demo${card.info && card.info.real ? ', for a real product' : ''}. They are not real data.</p>` : ''}
       </section>`;
     if (card.info && card.info.real) {
@@ -785,7 +785,7 @@ async function viewProduct(id) {
       html += `
         <div class="card">
           <div class="cp-tabs" role="group" aria-label="Checkpoint">
-            ${card.stats.map((x) => `<button data-cp="${x.id}" aria-pressed="${x.id === selected}" ${x.enough ? '' : 'disabled'} title="${x.enough ? '' : `Only ${x.n} answers so far`}">${esc(x.label)}</button>`).join('')}
+            ${card.stats.map((x) => `<button data-cp="${esc(x.id)}" aria-pressed="${x.id === selected}" ${x.enough ? '' : 'disabled'} title="${x.enough ? '' : `Only ${esc(x.n)} answers so far`}">${esc(x.label)}</button>`).join('')}
           </div>
           <div class="verdict">
             <div class="stat good">${sim(product)}<div class="num">${pct(s.stillUsing)}</div><div class="lbl">still use it</div><div class="moe" title="95% range">${range(s.stillUsingRange)}</div></div>
@@ -798,14 +798,14 @@ async function viewProduct(id) {
             ${costPerUseFact(s)}
             ${s.silentShare != null ? `<div class="fact"><span>Owners who stopped answering by ${esc(s.label)} (not counted above)</span><span>${pct(s.silentShare)}</span></div>` : ''}
           </div>
-          <p class="tiny mt mb0">Based on ${s.n} owners at ${esc(s.label)}, ${s.verified} with a verified purchase (a receipt photo; their answers count double). Each range is where the real figure most likely sits (95% confidence).</p>
+          <p class="tiny mt mb0">Based on ${esc(s.n)} owners at ${esc(s.label)}, ${esc(s.verified)} with a verified purchase (a receipt photo; their answers count double). Each range is where the real figure most likely sits (95% confidence).</p>
         </div>`;
       if (card.regret) {
         const drop = card.regret.from - card.regret.to;
         html += `<div class="card soft"><h3>Early vs late</h3><p class="mb0">At ${esc(card.regret.fromLabel)}, <b>${pct(card.regret.from)}</b> would buy it again. At ${esc(card.regret.toLabel)}, <b>${pct(card.regret.to)}</b>. ${drop > 0.15 ? 'A big drop: it looks better out of the box than it lives.' : drop > 0.05 ? 'Some of the shine wears off.' : 'It holds up about as well as it first seemed.'}</p></div>`;
       }
       if (enoughStats.length >= 2) html += curveChart(enoughStats);
-      if (card.baseline) html += `<p class="small muted">Owners rate it higher than <b>${pct(card.baseline.betterThan)}</b> of the other ${card.baseline.peers} ${esc(card.category.label.toLowerCase())} tracked here, at ${esc(card.baseline.checkpoint)}.</p>`;
+      if (card.baseline) html += `<p class="small muted">Owners rate it higher than <b>${pct(card.baseline.betterThan)}</b> of the other ${esc(card.baseline.peers)} ${esc(card.category.label.toLowerCase())} tracked here, at ${esc(card.baseline.checkpoint)}.</p>`;
     }
 
     if (card.lineage || card.brand) {
@@ -814,15 +814,15 @@ async function viewProduct(id) {
         const h = card.lineage.headline;
         html += `<p class="small">Previous model, <a href="#/product/${encodeURIComponent(card.lineage.product.id)}">${esc(card.lineage.product.name)}</a>: ${h ? `${sim(card.lineage.product)} <b>${pct(h.rebuy)}</b> would rebuy at ${esc(h.label)}, ${pct(h.broke)} had a major problem.` : 'not enough data either.'}</p>`;
       }
-      if (card.brand) html += `<p class="small mb0">Across ${card.brand.products} other ${esc(card.brand.name)} product${card.brand.products > 1 ? 's' : ''}: ${sim(product)} <b>${pct(card.brand.rebuy)}</b> of long-term owners would rebuy.</p>`;
+      if (card.brand) html += `<p class="small mb0">Across ${esc(card.brand.products)} other ${esc(card.brand.name)} product${card.brand.products > 1 ? 's' : ''}: ${sim(product)} <b>${pct(card.brand.rebuy)}</b> of long-term owners would rebuy.</p>`;
       html += `</div>`;
     }
     if (card.failures.parts.length) {
       html += `<div class="card"><h3>What goes wrong, and when</h3>
         ${card.failures.parts.map((f) => `
-          <div class="bar"><div class="bar-head"><span>${esc(f.part)}</span><span><b>${pct(f.share)}</b> of owners · usually around month ${f.medianMonth}</span></div>
+          <div class="bar"><div class="bar-head"><span>${esc(f.part)}</span><span><b>${pct(f.share)}</b> of owners · usually around month ${esc(f.medianMonth)}</span></div>
           <div class="track"><div class="fill" style="width:${Math.max(2, Math.round(f.share * 100))}%"></div></div></div>`).join('')}
-        <p class="tiny mb0">Out of ${card.failures.owners} owners who've answered at least once.</p></div>`;
+        <p class="tiny mb0">Out of ${esc(card.failures.owners)} owners who've answered at least once.</p></div>`;
     }
     if (s && s.categoryBreakdown && s.categoryQuestion) {
       html += `<div class="card"><h3>${esc(s.categoryQuestion)}</h3>
@@ -834,11 +834,11 @@ async function viewProduct(id) {
     if (card.switching.total >= 5) {
       html += `<div class="card"><h3>When owners gave up, they moved to…</h3>
         ${card.switching.top.map((x) => `<div class="fact"><span>${esc(x.name)}</span><span>${pct(x.share)}</span></div>`).join('')}
-        <p class="tiny mt mb0">From ${card.switching.total} owners who stopped using it.</p></div>`;
+        <p class="tiny mt mb0">From ${esc(card.switching.total)} owners who stopped using it.</p></div>`;
     }
 
     html += `<details class="card soft mt"><summary>How these numbers work</summary>
-        <p class="small">Owners are asked at 3 months, 1 year and 2 years. Answers can't be edited later: each is a snapshot of that moment. Checkpoints with fewer than ${card.minSample} answers aren't shown. Brands can't post, pay or change rankings. People who stopped answering are shown, not hidden, so you can judge whether only the happy owners are left.</p>
+        <p class="small">Owners are asked at 3 months, 1 year and 2 years. Answers can't be edited later: each is a snapshot of that moment. Checkpoints with fewer than ${esc(card.minSample)} answers aren't shown. Brands can't post, pay or change rankings. People who stopped answering are shown, not hidden, so you can judge whether only the happy owners are left.</p>
       </details></div><div class="pside">`;
 
     // Owners talking: their notes (most helpful first), then questions to owners.
@@ -854,7 +854,7 @@ async function viewProduct(id) {
 
     html += `
       <div class="sticky-cta">
-        <div class="price"><b>${headline ? `${pct(headline.rebuy)} would buy again${sim(product)}` : 'Too new to trust'}</b><span class="tiny">${headline ? `${headline.n} owners at ${esc(headline.label)}` : `${card.owners} owners so far`}</span></div>
+        <div class="price"><b>${headline ? `${pct(headline.rebuy)} would buy again${sim(product)}` : 'Too new to trust'}</b><span class="tiny">${headline ? `${esc(headline.n)} owners at ${esc(headline.label)}` : `${esc(card.owners)} owners so far`}</span></div>
         <a class="btn sm secondary" href="#ask" id="go-ask">${icon('question')}Ask</a>
         <a class="btn sm" href="#/add">I own this</a>
       </div></div></div>`;
@@ -918,9 +918,9 @@ function curveChart(stats) {
   const x = (i) => padL + (i * (W - padL - padR)) / (stats.length - 1);
   const y = (v) => padT + (1 - v) * (H - padT - padB);
   const line = (key) => stats.map((s, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(s[key]).toFixed(1)}`).join(' ');
-  const dots = (key, color) => stats.map((s, i) => `<circle cx="${x(i)}" cy="${y(s[key])}" r="3.5" fill="${color}"><title>${s.label}: ${pct(s[key])}</title></circle>`).join('');
+  const dots = (key, color) => stats.map((s, i) => `<circle cx="${x(i)}" cy="${y(s[key])}" r="3.5" fill="${esc(color)}"><title>${esc(s.label)}: ${pct(s[key])}</title></circle>`).join('');
   const grid = [0, 0.5, 1].map((v) => `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="var(--ink-3)">${v * 100}%</text>`).join('');
-  const labels = stats.map((s, i) => `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--ink-3)">${s.label}</text>`).join('');
+  const labels = stats.map((s, i) => `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--ink-3)">${esc(s.label)}</text>`).join('');
   return `<div class="card chart"><h3>How it changes with time</h3>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share still using it and share who would rebuy, by checkpoint">
       ${grid}${labels}
@@ -942,21 +942,21 @@ async function viewStuff() {
       <div class="big-av" aria-hidden="true">${esc((email[0] || '?').toUpperCase())}</div>
       <div class="stats">
         <div><b>${me.items.length}</b><span>things</span></div>
-        <div><b>${me.impact.answers}</b><span>answers</span></div>
-        <div><b>${(me.impact.readers || 0).toLocaleString('en-IN')}</b><span>shoppers helped</span></div>
+        <div><b>${esc(me.impact.answers)}</b><span>answers</span></div>
+        <div><b>${esc((me.impact.readers || 0).toLocaleString('en-IN'))}</b><span>shoppers helped</span></div>
       </div>
     </div>
     <p class="small muted" style="margin-top:-4px">${esc(email)}${me.account && !me.account.countsPublicly ? ` · your answers start counting ${fmtDate(me.account.countsFrom)}` : ''}</p>
     <div class="row"><a class="btn sm" href="#/add" data-action="add-sheet">${icon('plus')}Add</a><a class="btn sm secondary" href="#/import">${icon('mail')}Import from email</a><a class="btn sm secondary" href="#/settings">${icon('settings')}Settings</a></div>`;
   if (me.predictions) {
-    html += `<div class="card mint mt"><b>Your predictions:</b> <span class="small">right about ${me.predictions.right} of ${me.predictions.total} things you said you would (or wouldn't) still use after a year.</span></div>`;
+    html += `<div class="card mint mt"><b>Your predictions:</b> <span class="small">right about ${esc(me.predictions.right)} of ${esc(me.predictions.total)} things you said you would (or wouldn't) still use after a year.</span></div>`;
   }
   html += `<div class="sec"><h2>Your stuff</h2><span class="tiny">receipts, warranties, check-ins</span></div>`;
   if (!me.items.length) {
     html += `<div class="empty"><p>Nothing here yet.</p><div class="row" style="justify-content:center"><a class="btn" href="#/import">Find past purchases in my email</a><a class="btn secondary" href="#/add?backlog">Add one by hand</a></div></div>`;
   } else {
     html += `<div class="grid3t">${me.items.map((i) => `
-      <a class="gtile t-${esc(i.category.id)}" href="#/item/${i.id}" title="${esc(i.product.name)}">
+      <a class="gtile t-${esc(i.category.id)}" href="#/item/${encodeURIComponent(i.id)}" title="${esc(i.product.name)}">
         ${i.state.due ? '<span class="flag" aria-label="Check-in waiting"></span>' : ''}
         ${catIcon(i.category.id, 'big')}
         <div><b>${esc(i.product.name)}</b><small>${i.status === 'gone' ? 'no longer owned' : ownedFor(i.state.age)}${i.breaks.length ? ` · ${i.breaks.length} problem${i.breaks.length > 1 ? 's' : ''}` : ''}</small></div>
@@ -1033,12 +1033,12 @@ async function viewCheckin(id) {
       h = s.opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}">${esc(l)}</button>`).join('');
     } else if (s.chips) {
       const maxMonth = Math.max(1, Math.round(item.state.age / 30.44));
-      h = `<div class="full"><label for="pm">Roughly which month of owning it? (1–${maxMonth})</label><input type="number" id="pm" min="1" max="${maxMonth}" value="${a.problemMonth || maxMonth}" inputmode="numeric" style="width:90px"><span class="tiny">Then tap what went wrong</span></div>`
+      h = `<div class="full"><label for="pm">Roughly which month of owning it? (1–${esc(maxMonth)})</label><input type="number" id="pm" min="1" max="${esc(maxMonth)}" value="${esc(a.problemMonth || maxMonth)}" inputmode="numeric" style="width:90px"><span class="tiny">Then tap what went wrong</span></div>`
         + s.chips.map((p) => `<button type="button" data-chip="${esc(p)}">${esc(p)}</button>`).join('');
     } else if (s.range) {
       const max = Math.max(100, Math.round((item.pricePaid * 1.5) / 100) * 100);
       h = `<div class="full"><div class="range-out" id="rv">${rupees(a.valueToday)}</div>
-        <input type="range" id="range" min="0" max="${max}" step="${Math.max(100, Math.round(max / 150 / 100) * 100)}" value="${a.valueToday}" aria-label="Value today">
+        <input type="range" id="range" min="0" max="${max}" step="${Math.max(100, Math.round(max / 150 / 100) * 100)}" value="${esc(a.valueToday)}" aria-label="Value today">
         <button class="btn sm" id="send">Send</button>
         <div class="row spread tiny" style="width:100%"><span>₹0</span><span>You paid ${rupees(item.pricePaid)}</span><span>${rupees(max)}</span></div></div>`;
     } else if (s.category) {
@@ -1116,9 +1116,9 @@ async function viewInbox() {
   const answered = box.myQuestions.filter((q) => q.answers.length);
   let html = `<h1 class="mt">Inbox</h1><p class="small muted">Check-ins, questions you can answer, and replies. Nothing here expires, so answer whenever suits you.</p>`;
 
-  html += `<div class="sec"><h2>Check-ins</h2><span class="tiny">${me.week.done ? "this week's is done" : `${me.week.cap} a week, your setting`}</span></div>`;
+  html += `<div class="sec"><h2>Check-ins</h2><span class="tiny">${me.week.done ? "this week's is done" : `${esc(me.week.cap)} a week, your setting`}</span></div>`;
   html += due.length
-    ? `<div class="chats">${due.map((i) => `<a class="chatrow" href="#/checkin/${i.id}">
+    ? `<div class="chats">${due.map((i) => `<a class="chatrow" href="#/checkin/${encodeURIComponent(i.id)}">
         <span class="av t-${esc(i.category.id)}">${catIcon(i.category.id)}</span>
         <div class="bd"><div class="top"><b>Your ${esc(i.product.name)}</b><time>${esc(i.state.due.label)}</time></div>
         <div class="prev">${esc(i.state.due.label)} on: do you still use it?</div></div>
@@ -1127,11 +1127,11 @@ async function viewInbox() {
 
   html += `<div class="sec"><h2>Questions you can answer</h2><span class="tiny">things you've owned 3+ months</span></div>`;
   html += box.toAnswer.length
-    ? `<div class="chats">${box.toAnswer.map((q) => `<a class="chatrow" href="#/answer/${encodeURIComponent(q.product.id)}/${q.id}">
+    ? `<div class="chats">${box.toAnswer.map((q) => `<a class="chatrow" href="#/answer/${encodeURIComponent(q.product.id)}/${esc(q.id)}">
         <span class="av t-electronics">${icon('question')}</span>
         <div class="bd"><div class="top"><b>${esc(q.product.name)}</b><time>${ago(q.createdAt).replace(/ ago$|^on /g, "")}</time></div>
         <div class="prev">${esc(q.text)}</div></div>
-        <span class="count quiet">${q.answers}</span></a>`).join('')}</div>`
+        <span class="count quiet">${esc(q.answers)}</span></a>`).join('')}</div>`
     : `<p class="small muted">${me.items.length ? 'No open questions about your things. When shoppers ask about something you own, it shows up here.' : 'Add things you own, and questions from shoppers about them will show up here.'}</p>`;
 
   if (box.myQuestions.length) {
@@ -1167,13 +1167,13 @@ async function viewNote(id) {
     ${postHTML(post, { full: true })}
     ${sides ? `
       <div class="card debate">
-        <div class="debate-head"><b>The debate</b><span class="tiny">${sides} ${sides === 1 ? 'person took' : 'people took'} a side</span></div>
-        <div class="debate-bar" role="img" aria-label="${debate.agree} agree, ${debate.disagree} disagree">
+        <div class="debate-head"><b>The debate</b><span class="tiny">${esc(sides)} ${sides === 1 ? 'person took' : 'people took'} a side</span></div>
+        <div class="debate-bar" role="img" aria-label="${esc(debate.agree)} agree, ${esc(debate.disagree)} disagree">
           <span class="yes" style="width:${agreePct}%"></span><span class="no" style="width:${100 - agreePct}%"></span></div>
-        <div class="debate-legend"><span><i class="dot yes"></i>${debate.agree} agree with this owner</span><span><i class="dot no"></i>${debate.disagree} disagree</span></div>
+        <div class="debate-legend"><span><i class="dot yes"></i>${esc(debate.agree)} agree with this owner</span><span><i class="dot no"></i>${esc(debate.disagree)} disagree</span></div>
       </div>` : ''}
     </div><div>
-    <div class="sec"><h2>Comments</h2><span class="tiny">${total}</span>
+    <div class="sec"><h2>Comments</h2><span class="tiny">${esc(total)}</span>
       <div class="seg" role="group" aria-label="Sort comments"><button data-csort="top" aria-pressed="${sort === 'top'}">Top</button><button data-csort="new" aria-pressed="${sort === 'new'}">Newest</button></div></div>
     <div class="card thread" id="comments"></div>
     <form class="comment-box" id="reply-form">
@@ -1273,15 +1273,15 @@ async function viewAdd(backlog) {
       </label>
       <div class="grid2" id="newfields">
         <label class="field"><span>Brand</span><input type="text" id="brand" placeholder="Optional"></label>
-        <label class="field"><span>Category</span><select id="category">${S.meta.categories.map((c) => `<option value="${c.id}">${esc(c.label)}</option>`).join('')}</select></label>
+        <label class="field"><span>Category</span><select id="category">${S.meta.categories.map((c) => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</select></label>
       </div>
       <div class="grid2">
         <label class="field"><span id="pricelbl">Price paid (₹)</span><input type="number" id="price" min="1" inputmode="numeric" required></label>
         <label class="field"><span>Bought on (roughly is fine)</span><input type="date" id="date" max="${today()}" value="${isBacklog ? yearAgo : today()}" required></label>
       </div>
       <div class="grid2">
-        <label class="field"><span>Return window (days)</span><input type="number" id="ret" min="0" value="${isBacklog ? 0 : defs.returnWindowDays}" inputmode="numeric"></label>
-        <label class="field"><span>Warranty (months)</span><input type="number" id="war" min="0" value="${defs.warrantyMonths}" inputmode="numeric"></label>
+        <label class="field"><span>Return window (days)</span><input type="number" id="ret" min="0" value="${isBacklog ? 0 : esc(defs.returnWindowDays)}" inputmode="numeric"></label>
+        <label class="field"><span>Warranty (months)</span><input type="number" id="war" min="0" value="${esc(defs.warrantyMonths)}" inputmode="numeric"></label>
       </div>
       <label class="field"><span>Receipt photo (optional, makes your answers count double)</span><input type="file" id="receipt" accept="image/*"></label>
       <details class="card soft"><summary>Optional extras</summary>
@@ -1382,8 +1382,8 @@ async function viewItem(id) {
     <a href="#/stuff" class="back">${icon('back')}Your stuff</a>
     <h1 class="mt">${esc(i.product.name)}</h1>
     <p class="muted small">Owned ${ownedFor(i.state.age)} · <a href="#/product/${encodeURIComponent(i.product.id)}">See what other owners say</a></p>
-    ${i.state.due ? `<div class="card accent"><h3>Your ${esc(i.state.due.label)} check-in is open</h3><a class="btn" href="#/checkin/${i.id}">Answer (about 20 seconds)</a></div>` : ''}
-    <div class="timeline">${i.state.timeline.map((t) => `<div class="tl ${t.status}"><b>${esc(t.label)}</b>${t.status === 'answered' ? 'Answered' : t.status === 'due' ? 'Open now' : t.status === 'missed' ? 'Before you joined' : fmtDate(t.at)}</div>`).join('')}</div>`;
+    ${i.state.due ? `<div class="card accent"><h3>Your ${esc(i.state.due.label)} check-in is open</h3><a class="btn" href="#/checkin/${encodeURIComponent(i.id)}">Answer (about 20 seconds)</a></div>` : ''}
+    <div class="timeline">${i.state.timeline.map((t) => `<div class="tl ${esc(t.status)}"><b>${esc(t.label)}</b>${t.status === 'answered' ? 'Answered' : t.status === 'due' ? 'Open now' : t.status === 'missed' ? 'Before you joined' : fmtDate(t.at)}</div>`).join('')}</div>`;
 
   if (i.checkins.length) {
     html += `<div class="card"><h3>Your snapshots</h3>${i.checkins.map((c) => `
@@ -1419,13 +1419,13 @@ async function viewItem(id) {
       <div class="chips" id="parts">${i.category.parts.map((p) => `<button type="button" class="opt" aria-pressed="false" data-part="${esc(p)}">${esc(p)}</button>`).join('')}</div>
       <div class="grid2 mt">
         <label class="field"><span>How bad?</span><select id="sev"><option value="minor">Minor annoyance</option><option value="major" selected>Major problem</option><option value="dead">Stopped working</option></select></label>
-        <label class="field"><span>When?</span><input type="date" id="bdate" value="${today()}" max="${today()}" min="${i.purchasedAt.slice(0, 10)}"></label>
+        <label class="field"><span>When?</span><input type="date" id="bdate" value="${today()}" max="${today()}" min="${esc(i.purchasedAt.slice(0, 10))}"></label>
       </div>
       <button class="btn block" id="logbreak" disabled>Log it</button>
     </details>`;
   }
   if (i.breaks.length) {
-    html += `<div class="card"><h3>Problems you've logged</h3>${i.breaks.map((b) => `<div class="fact"><span>${esc(b.part)}</span><span class="small">${esc(PROBLEM_LABEL[b.severity])}, month ${b.month}</span></div>`).join('')}</div>`;
+    html += `<div class="card"><h3>Problems you've logged</h3>${i.breaks.map((b) => `<div class="fact"><span>${esc(b.part)}</span><span class="small">${esc(PROBLEM_LABEL[b.severity])}, month ${esc(b.month)}</span></div>`).join('')}</div>`;
   }
   html += `<button class="btn danger block mt" id="del">Remove from my stuff</button>
     <p class="tiny mt">Removing deletes this item and its answers. Shoppers will no longer see them counted.</p>`;
@@ -1483,7 +1483,7 @@ async function thankYou(item, cp, postId = null) {
         <div class="stat"><div class="num">${pct(h.stillUsing)}</div><div class="lbl">still use it</div></div>
         <div class="stat bad"><div class="num">${pct(h.broke)}</div><div class="lbl">major problem</div></div>
         <div class="stat"><div class="num">${pct(h.rebuy)}</div><div class="lbl">would rebuy</div></div>
-      </div><p class="tiny mb0">${h.n} owners${h.enough ? '' : `, not enough yet to show shoppers (needs ${card.minSample})`}.</p></div>`;
+      </div><p class="tiny mb0">${esc(h.n)} owners${h.enough ? '' : `, not enough yet to show shoppers (needs ${esc(card.minSample)})`}.</p></div>`;
   }
   if (fresh && fresh.capsule && !fresh.capsule.sealed) {
     html += `<div class="card soft"><h3>Your time capsule just opened</h3><p class="capsule mb0">“${esc(fresh.capsule.text)}”</p></div>`;
@@ -1624,7 +1624,7 @@ async function viewImport() {
         },
         onProgress: (p) => {
           bar.style.width = `${Math.round(p * 100)}%`;
-          sofar.textContent = `${scanned.toLocaleString('en-IN')} emails read · ${found.length} possible purchases`;
+          sofar.textContent = `${esc(scanned.toLocaleString('en-IN'))} emails read · ${found.length} possible purchases`;
         },
       });
       showReview(found, scanned);
@@ -1674,16 +1674,16 @@ function renderReview(cands, scanned, known) {
   if (!rows.length) {
     $app.innerHTML = `
       <div class="card soft"><h2>No purchases found</h2>
-      <p class="muted">Read ${scanned.toLocaleString('en-IN')} email${scanned === 1 ? '' : 's'} and didn't find anything that looks like an order confirmation. Try a different file or label, or <a href="#/add?backlog">add things by hand</a>.</p>
+      <p class="muted">Read ${esc(scanned.toLocaleString('en-IN'))} email${scanned === 1 ? '' : 's'} and didn't find anything that looks like an order confirmation. Try a different file or label, or <a href="#/add?backlog">add things by hand</a>.</p>
       <a class="btn secondary" href="#/import">Try again</a></div>`;
     return;
   }
 
-  const catOptions = (sel) => S.meta.categories.map((c) => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.label)}</option>`).join('');
+  const catOptions = (sel) => S.meta.categories.map((c) => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.label)}</option>`).join('');
   $app.innerHTML = `
     <a href="#/import" class="back">${icon('back')}Start over</a>
     <h1 class="mt">Found ${rows.length} possible purchase${rows.length === 1 ? '' : 's'}</h1>
-    <p class="muted small">From ${scanned.toLocaleString('en-IN')} email${scanned === 1 ? '' : 's'}. Tick the things worth tracking: skip groceries, gifts and one-off small stuff. If a name matches a product other owners have, pick it from the suggestions so your answers count together.</p>
+    <p class="muted small">From ${esc(scanned.toLocaleString('en-IN'))} email${scanned === 1 ? '' : 's'}. Tick the things worth tracking: skip groceries, gifts and one-off small stuff. If a name matches a product other owners have, pick it from the suggestions so your answers count together.</p>
     <div class="row small"><button class="linkbtn" id="all">Tick all</button><button class="linkbtn" id="none">Untick all</button></div>
     <datalist id="known">${known.map((p) => `<option value="${esc(p.product.name)}">`).join('')}</datalist>
     <div id="rows" class="mt">${rows.map((r, i) => `
@@ -1694,8 +1694,8 @@ function renderReview(cands, scanned, known) {
         </div>
         <div class="grid3">
           <label><span>Category</span><select class="cat">${catOptions(r.category)}</select></label>
-          <label><span>Price paid (₹)</span><input type="number" class="pr" min="1" inputmode="numeric" value="${r.price}"></label>
-          <label><span>Bought on</span><input type="date" class="dt" max="${today()}" value="${r.date || ''}"></label>
+          <label><span>Price paid (₹)</span><input type="number" class="pr" min="1" inputmode="numeric" value="${esc(r.price)}"></label>
+          <label><span>Bought on</span><input type="date" class="dt" max="${today()}" value="${esc(r.date || '')}"></label>
         </div>
         <div class="row mt tiny">
           ${r.merchant ? `<span>${esc(r.merchant)}</span>` : ''}
@@ -1755,8 +1755,8 @@ function renderReview(cands, scanned, known) {
       }
       $app.innerHTML = `
         <div class="card accent">
-          <h2>Added ${added} thing${added === 1 ? '' : 's'} to My stuff</h2>
-          <p class="muted mb0">${dueNow ? `${dueNow} of them ${dueNow === 1 ? 'has' : 'have'} been yours long enough to answer a check-in right away. Answers from long-time owners are the ones shoppers can't find anywhere else.` : "None of them is old enough for a check-in yet. We'll ask when they reach 3 months."}</p>
+          <h2>Added ${esc(added)} thing${added === 1 ? '' : 's'} to My stuff</h2>
+          <p class="muted mb0">${dueNow ? `${esc(dueNow)} of them ${dueNow === 1 ? 'has' : 'have'} been yours long enough to answer a check-in right away. Answers from long-time owners are the ones shoppers can't find anywhere else.` : "None of them is old enough for a check-in yet. We'll ask when they reach 3 months."}</p>
         </div>
         ${skipped.length ? `<p class="small muted">Skipped ${skipped.length} already in My stuff: ${skipped.map(esc).join(', ')}.</p>` : ''}
         <div class="row">${dueNow ? '<a class="btn" href="#/">Answer the first one</a>' : ''}<a class="btn secondary" href="#/stuff">See My stuff</a></div>`;
@@ -1846,7 +1846,7 @@ async function viewDeleteAccount() {
       <ul class="small">
         <li>your account (${esc(S.user.email)})</li>
         <li>${things} thing${things === 1 ? '' : 's'} you've added, with receipt photos</li>
-        <li>${answers} check-in answer${answers === 1 ? '' : 's'}, your notes and problem reports</li>
+        <li>${esc(answers)} check-in answer${answers === 1 ? '' : 's'}, your notes and problem reports</li>
         <li>your sign-ins on every device, and your notification set-up</li>
       </ul>
       <p class="small mb0">Product totals will stop counting you. This can't be undone. You might want to <a href="/api/export" download>download your data</a> first.</p>
@@ -1988,13 +1988,14 @@ function deviceName(ua) {
   return browser || os || 'A browser';
 }
 
-const setRow = (label, help, control, extra = '') => `<div class="set-row" ${extra}><div class="set-txt"><b>${label}</b>${help ? `<span>${help}</span>` : ''}</div><div class="set-ctl">${control}</div></div>`;
-const setSwitch = (id, on, label) => `<label class="switch"><input type="checkbox" role="switch" id="${id}" ${on ? 'checked' : ''} aria-label="${esc(label)}"><span aria-hidden="true"></span></label>`;
-const setSeg = (id, options, value, label) => `<div class="seg" id="${id}" role="group" aria-label="${esc(label)}">${options.map(([v, t, name]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(value)}"${name ? ` aria-label="${name}"` : ''}>${t}</button>`).join('')}</div>`;
-const setSelect = (id, options, value, label) => `<select class="set-select" id="${id}" aria-label="${esc(label)}">${options.map(([v, t]) => `<option value="${v}" ${String(v) === String(value) ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
-const setGroup = (id, title, body, note = '') => {
+// The ...Html arguments take HTML: pass text through esc() first (test/html-safety.test.js checks every call).
+const setRow = (labelHtml, helpHtml, controlHtml, extraHtml = '') => `<div class="set-row" ${extraHtml}><div class="set-txt"><b>${labelHtml}</b>${helpHtml ? `<span>${helpHtml}</span>` : ''}</div><div class="set-ctl">${controlHtml}</div></div>`;
+const setSwitch = (id, on, label) => `<label class="switch"><input type="checkbox" role="switch" id="${esc(id)}" ${on ? 'checked' : ''} aria-label="${esc(label)}"><span aria-hidden="true"></span></label>`;
+const setSeg = (id, options, value, label) => `<div class="seg" id="${esc(id)}" role="group" aria-label="${esc(label)}">${options.map(([v, t, name]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(v) === String(value)}"${name ? ` aria-label="${esc(name)}"` : ''}>${esc(t)}</button>`).join('')}</div>`;
+const setSelect = (id, options, value, label) => `<select class="set-select" id="${esc(id)}" aria-label="${esc(label)}">${options.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(value) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+const setGroup = (id, title, bodyHtml, noteHtml = '') => {
   const [, ic] = SET_SECTIONS.find(([s]) => s === id) || [];
-  return `<section class="set-group" id="set-${id}" aria-labelledby="set-${id}-h"><h2 class="set-h" id="set-${id}-h">${icon(ic || 'settings')}${title}</h2><div class="set-card">${body}</div>${note ? `<p class="set-note">${note}</p>` : ''}</section>`;
+  return `<section class="set-group" id="set-${esc(id)}" aria-labelledby="set-${esc(id)}-h"><h2 class="set-h" id="set-${esc(id)}-h">${icon(ic || 'settings')}${esc(title)}</h2><div class="set-card">${bodyHtml}</div>${noteHtml ? `<p class="set-note">${noteHtml}</p>` : ''}</section>`;
 };
 
 async function viewSettings() {
@@ -2014,7 +2015,7 @@ async function viewSettings() {
         <div class="set-inline"><span class="at">@</span><input type="text" id="pr-handle" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(prof.handle)}" placeholder="your_name"></div></div>
       <div class="set-row col"><label class="set-txt" for="pr-name"><b>Name shown</b><span>Optional. A first name is plenty.</span></label><input type="text" id="pr-name" maxlength="40" value="${esc(prof.name)}"></div>
       <div class="set-row col"><label class="set-txt" for="pr-bio"><b>Bio</b><span>What do you review? 160 characters, no links.</span></label><textarea id="pr-bio" rows="2" maxlength="160" style="min-height:64px">${esc(prof.bio)}</textarea></div>
-      ${setRow(`<span id="pr-counts">${prof.followers} followers · ${prof.following} following</span>`, '', `${prof.public && prof.handle ? `<a class="btn sm secondary" href="#/u/${encodeURIComponent(prof.handle)}">View</a>` : ''}<button class="btn sm" id="pr-save">Save</button>`)}`,
+      ${setRow(`<span id="pr-counts">${esc(prof.followers)} followers · ${esc(prof.following)} following</span>`, '', `${prof.public && prof.handle ? `<a class="btn sm secondary" href="#/u/${encodeURIComponent(prof.handle)}">View</a>` : ''}<button class="btn sm" id="pr-save">Save</button>`)}`,
     'Your email is never shown. You can switch back to anonymous at any time.') : '';
 
   const appearance = setGroup('appearance', 'Appearance', `
@@ -2065,7 +2066,7 @@ async function viewSettings() {
 
   $app.innerHTML = `
     <h1>Settings</h1>
-    <nav class="set-jump" aria-label="Settings sections">${sections.map(([id, ic, t]) => `<button type="button" data-jump="${id}">${icon(ic)}${t}</button>`).join('')}</nav>
+    <nav class="set-jump" aria-label="Settings sections">${sections.map(([id, ic, t]) => `<button type="button" data-jump="${esc(id)}">${icon(ic)}${esc(t)}</button>`).join('')}</nav>
     ${signedIn ? '' : '<div class="card soft"><b>Signed out.</b> <span class="small">Sign in to see your account, check-in, notification and privacy settings.</span> <a class="btn sm" href="#/signin">Sign in</a></div>'}
     ${account}${profile}${appearance}${general}${checkins}${notifications}${privacy}${data}${about}`;
 
@@ -2197,7 +2198,7 @@ async function renderDevices() {
   const others = list.filter((s) => !s.current).length;
   box.innerHTML = `<div class="set-txt"><b>Signed-in devices</b><span>${list.length === 1 ? 'Only this one.' : `${list.length} devices. Sign out any you don’t recognise.`}</span></div>
     <ul class="devices">${list.map((s) => `<li>${icon('device')}<div><b>${esc(deviceName(s.device))}</b><span>${s.current ? 'Active now' : `Active ${ago(s.lastSeenAt)}`}</span></div>
-      ${s.current ? '<span class="pill-tag">This device</span>' : `<button class="btn sm secondary" data-end="${s.id}">Sign out</button>`}</li>`).join('')}</ul>
+      ${s.current ? '<span class="pill-tag">This device</span>' : `<button class="btn sm secondary" data-end="${esc(s.id)}">Sign out</button>`}</li>`).join('')}</ul>
     ${others > 1 ? '<button class="btn sm danger" id="end-others">Sign out all other devices</button>' : ''}`;
   box.querySelectorAll('[data-end]').forEach((b) => b.addEventListener('click', async () => {
     try { await api(`/auth/sessions/${b.dataset.end}`, { method: 'DELETE' }); toast('Signed out that device.'); renderDevices(); } catch (e) { toast(e.message); }
