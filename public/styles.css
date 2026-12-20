@@ -836,13 +836,6 @@ details.set-row ul { margin: 8px 0 0; padding-left: 20px; }
 }
 
 /* ---------- colour sets picker (Settings › Appearance) ---------- */
-.pal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 10px; }
-.pal-opt { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 4px; border-radius: 12px; border: 2px solid transparent; background: var(--surface-2); color: var(--ink-2); font: 600 .74rem var(--sans); cursor: pointer; min-height: 44px; }
-.pal-opt[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); }
-.pal-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.pal-sw { display: grid; grid-template-columns: 1fr 1fr; width: 38px; height: 38px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgb(0 0 0 / .12); }
-.pal-sw i { display: block; }
-.pal-num { text-align: center; line-height: 1.2; }
 
 /* ---------- people: avatars, comments, profiles, following ---------- */
 .pav { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none; font: 800 .78rem var(--sans); text-decoration: none !important; }

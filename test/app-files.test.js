@@ -65,3 +65,13 @@ test('the files load in a browser-like page without errors, and the app starts',
   await new Promise((r) => setTimeout(r, 20));
   assert.ok(calls.some((u) => u.includes('/api/meta')), 'main.js started the app (it asked the server for its settings)');
 });
+
+test('one look: Verity blue, with light (the default), dark and system', () => {
+  const core = read('/js/core.js');
+  const settings = read('/js/settings.js');
+  assert.match(core, /DEVICE_DEFAULTS = \{ theme: 'light'/, 'light is the default theme');
+  assert.doesNotMatch(core + settings, /PALETTES|applyPalette|p-pal/, 'no colour sets to choose from');
+  const themes = /setSeg\('p-theme', (\[\[.*?\]\]),/.exec(settings);
+  assert.ok(themes, 'Settings has a theme choice');
+  assert.deepStrictEqual([...themes[1].matchAll(/\['(\w+)'/g)].map((m) => m[1]), ['light', 'dark', 'system']);
+});

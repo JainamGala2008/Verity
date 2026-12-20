@@ -96,9 +96,7 @@ async function viewSettings() {
     'Your email is never shown. You can switch back to anonymous at any time.') : '';
 
   const appearance = setGroup('appearance', 'Appearance', `
-      ${setRow('Theme', 'Light is the default. System follows your device’s light or dark mode.', setSeg('p-theme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], devicePref('theme'), 'Theme'))}
-      <div class="set-row col"><div class="set-txt"><b>Colours</b><span id="p-pal-name">${esc(PALETTES[Number(devicePref('palette')) || 0].name)}</span></div>
-        <div class="pal-grid set-pal" id="p-pal" role="group" aria-label="Colours">${PALETTES.map((pl, i) => `<button type="button" class="pal-opt" data-v="${i}" aria-pressed="${i === (Number(devicePref('palette')) || 0)}" aria-label="${esc(pl.name)}" title="${esc(pl.name)}"><span class="pal-sw" data-i="${i}"><i></i><i></i><i></i><i></i></span><span class="pal-num">${esc(pl.name.split(' & ')[0])}</span></button>`).join('')}</div></div>
+      ${setRow('Theme', 'Light is the default. System follows your device’s light or dark mode.', setSeg('p-theme', [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']], devicePref('theme'), 'Theme'))}
       ${setRow('Text size', '', setSeg('p-text', [['s', 'A', 'Small'], ['m', 'A', 'Medium'], ['l', 'A', 'Large'], ['xl', 'A', 'Extra large']], devicePref('text'), 'Text size'))}
       ${setRow('Reduce motion', 'Turns off animations and sliding.', setSwitch('p-motion', devicePref('motion') === 'reduce', 'Reduce motion'))}`,
     'Appearance and General are saved on this device.');
@@ -155,16 +153,6 @@ async function viewSettings() {
     try { await fn(b.dataset.v); } catch (e) { toast(e.message); box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === prev))); }
   }));
   seg('p-theme', (v) => { setDevicePref('theme', v); toast('Saved on this device.'); });
-  $app.querySelectorAll('#p-pal .pal-sw').forEach((sw) => {
-    const pl = PALETTES[Number(sw.dataset.i)];
-    [pl.main, pl.second, pl.ink, pl.bg].forEach((c, k) => { sw.children[k].style.background = c; });
-  });
-  $app.querySelectorAll('#p-pal button').forEach((b) => b.addEventListener('click', () => {
-    $app.querySelectorAll('#p-pal button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    setDevicePref('palette', b.dataset.v);
-    document.getElementById('p-pal-name').textContent = PALETTES[Number(b.dataset.v)].name;
-    toast('Saved on this device.');
-  }));
   seg('p-text', (v) => { setDevicePref('text', v); toast('Saved on this device.'); });
   seg('p-sort', (v) => { store.set('feedSort', v); toast('Saved on this device.'); });
   document.getElementById('p-motion').addEventListener('change', (e) => { setDevicePref('motion', e.target.checked ? 'reduce' : 'system'); toast('Saved on this device.'); });
