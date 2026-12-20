@@ -96,3 +96,24 @@ test('"what replaced it" refuses links too', async (t) => {
   assert.strictEqual(r.status, 400);
   assert.match(r.body.error, /Links/);
 });
+
+test('phone numbers and "message me" requests are caught too', () => {
+  const { promoProblem, CONTACT_MESSAGE, LINK_MESSAGE } = require('../lib/links');
+  for (const t of [
+    'WhatsApp me for a discount', 'DM me for the link', 'message me on telegram', 'reach us on whatsapp',
+    'telegram @dealsguy', 'whatsapp: 9876543210', 'contact me at 98765 43210', 'Call +91 98765-43210 now',
+    'my number is 9876543210',
+  ]) assert.strictEqual(promoProblem(t), CONTACT_MESSAGE, `should be caught: ${t}`);
+  // Spelled-out short endings, at the end of a sentence or the text.
+  for (const t of ['mystore dot in', 'Get it at mystore dot in!', 'mystore dot co.']) assert.strictEqual(promoProblem(t), LINK_MESSAGE, `should be caught: ${t}`);
+});
+
+test("talking about phones, prices, years and the dot-com era isn't mistaken for either", () => {
+  const { promoProblem } = require('../lib/links');
+  for (const t of [
+    'the dot com bubble burst', 'a dot com company', 'A polka dot in the pattern', 'I put a dot in the margin',
+    'Paid ₹1,20,000 in 2023', 'Rs 21000, bought 2023', 'Owned it 2023 2024 2025', 'The WH-1000XM4 is great',
+    'The WhatsApp app drains the battery', 'I had to call the shop twice', 'text was blurry on the screen',
+    'battery went from 100% to 80%', 'model 55UQ7500PSF from 2022', 'I message my family on it',
+  ]) assert.strictEqual(promoProblem(t), null, `should be allowed: ${t}`);
+});

@@ -117,8 +117,10 @@ async function viewProduct(id) {
             ${s.valueRatio != null ? `<div class="fact"><span>What owners say it's worth today, vs what they paid</span><span>${pct(s.valueRatio)}</span></div>` : ''}
             ${costPerUseFact(s)}
             ${s.silentShare != null ? `<div class="fact"><span>Owners who stopped answering by ${esc(s.label)} (not counted above)</span><span>${pct(s.silentShare)}</span></div>` : ''}
+            ${s.ifSilentWorst && s.ifSilentWorst.stillUsing != null ? `<div class="fact"><span>Still use it, if every owner who went quiet had stopped</span><span>${pct(s.ifSilentWorst.stillUsing)}</span></div>` : ''}
+            ${s.ifSilentWorst && s.ifSilentWorst.rebuy != null ? `<div class="fact"><span>Would buy it again, if none of them would</span><span>${pct(s.ifSilentWorst.rebuy)}</span></div>` : ''}
           </div>
-          <p class="tiny mt mb0">Based on ${esc(s.n)} owners at ${esc(s.label)}, ${esc(s.verified)} with a verified purchase (a receipt photo; their answers count double). Each range is where the real figure most likely sits (95% confidence).</p>
+          <p class="tiny mt mb0">Based on ${esc(s.n)} owners at ${esc(s.label)}, ${esc(s.verified)} with a verified purchase (a receipt photo; answers without one count half as much). Each range is where the real figure most likely sits (95% confidence).</p>
         </div>`;
       if (card.regret) {
         const drop = card.regret.from - card.regret.to;

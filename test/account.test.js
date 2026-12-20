@@ -8,6 +8,8 @@ const crypto = require('crypto');
 const { start, daysAgo } = require('./helpers');
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+// Each owner's own receipt photo: the same photo can't verify purchases on two accounts.
+const receiptOf = (email) => `data:image/png;base64,${Buffer.concat([Buffer.from(PNG.split(',')[1], 'base64'), Buffer.from(email)]).toString('base64')}`;
 const answer = { checkpoint: '1y', usage: 'daily', problem: 'minor', problemPart: 'Armrest', problemMonth: 8, rebuy: 'yes', valueToday: 15000, note: 'Holding up well.' };
 
 function subscription() {
@@ -19,7 +21,7 @@ function subscription() {
 // One owner with a bit of everything.
 async function fullOwner(c, email) {
   await c.signIn(email);
-  const chair = (await c.post('/items', { productId: 'sitwell-ergo', pricePaid: 21000, purchasedAt: daysAgo(400), receipt: PNG, timeCapsule: 'Back pain.' })).body.id;
+  const chair = (await c.post('/items', { productId: 'sitwell-ergo', pricePaid: 21000, purchasedAt: daysAgo(400), receipt: receiptOf(email), timeCapsule: 'Back pain.' })).body.id;
   await c.post(`/items/${chair}/checkins`, answer);
   await c.post(`/items/${chair}/breaks`, { part: 'Armrest', severity: 'minor', date: daysAgo(150) });
   const own = (await c.post('/items', { newProduct: { name: `Only Mine ${email.split('@')[0]}`, category: 'other' }, pricePaid: 999, purchasedAt: daysAgo(20) })).body.id;

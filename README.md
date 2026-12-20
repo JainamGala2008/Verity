@@ -16,12 +16,16 @@ Star ratings are written in the first week, when everything still feels new. The
 2. **Answer four quick questions** when a checkpoint comes round: still use it? anything go wrong? buy it again at the price? what's it worth today? Answers can't be edited later.
 3. **Shoppers see the outcome** for every product: who still uses it, what breaks and when, and who would buy it again. The browser extension shows the same on shop pages.
 
+## Numbers without a two-year wait
+
+A new site doesn't have to wait two years for its first figures. Most people already own things they bought one or two years ago, and they can answer for those today: something owned for over 3 months goes straight to the check-in it has reached (Verity asks only how it is now, not how it felt back then). Email import finds those past purchases in a few clicks. So the first 1-year and 2-year numbers come from what people already own, and new purchases add to them over time.
+
 ## Why the numbers can be trusted
 
 - **No number from a handful of answers.** Below 15 owners the card says "too new to trust", and shows the previous model and the brand's record instead.
-- **A range, not just a figure.** Each percentage comes with its 95% range, and the share of owners who stopped answering is shown.
-- **Proof of purchase counts more.** Answers from owners with a receipt photo count double.
-- **Hard to game.** One vote per owner, new accounts' answers only count after 3 days, no links in anything others read, and anything reported 3 times is hidden.
+- **A range, not just a figure.** Each percentage comes with its 95% range. The share of owners who stopped answering is shown, with what the figures would be if every one of them had stopped using it.
+- **Proof of purchase counts more.** Answers from owners without a receipt photo count half as much.
+- **Hard to game.** One vote per owner, new accounts' answers only count after 3 days, at most 10 new accounts a day from one network, a receipt photo can verify only one account, no links or phone numbers in anything others read, and anything reported 3 times is hidden.
 - **No names, and your data is yours.** Owners appear as "Owner, 1 year". You can download or delete everything at any time.
 
 ## Try it

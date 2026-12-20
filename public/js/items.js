@@ -24,14 +24,17 @@ async function viewAdd(backlog) {
         <label class="field"><span>Category</span><select id="category">${S.meta.categories.map((c) => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}</select></label>
       </div>
       <div class="grid2">
-        <label class="field"><span id="pricelbl">Price paid (${curSymbol()})</span><input type="number" id="price" min="1" inputmode="numeric" required></label>
+        <div class="field"><span id="pricelbl">Price paid (${curSymbol()})</span>
+          <div class="row nowrap"><input type="number" id="price" min="1" inputmode="numeric" aria-labelledby="pricelbl" required>
+            <select id="period" aria-label="How often you pay" hidden><option value="month">a month</option><option value="year" selected>a year</option></select></div>
+          <p class="tiny muted mb0" id="periodhint" hidden></p></div>
         <label class="field"><span>Bought on (roughly is fine)</span><input type="date" id="date" max="${today()}" value="${isBacklog ? yearAgo : today()}" required></label>
       </div>
       <div class="grid2">
         <label class="field"><span>Return window (days)</span><input type="number" id="ret" min="0" value="${isBacklog ? 0 : esc(defs.returnWindowDays)}" inputmode="numeric"></label>
         <label class="field"><span>Warranty (months)</span><input type="number" id="war" min="0" value="${esc(defs.warrantyMonths)}" inputmode="numeric"></label>
       </div>
-      <label class="field"><span>Receipt photo (optional, makes your answers count double)</span><input type="file" id="receipt" accept="image/*"></label>
+      <label class="field"><span>Receipt photo (optional; answers without one count half as much)</span><input type="file" id="receipt" accept="image/*"></label>
       <details class="card soft"><summary>Optional extras</summary>
         <label class="field mt"><span>A note to yourself in two years: why are you buying this?</span>
           <textarea id="capsule" maxlength="500" placeholder="Sealed until two years after purchase."></textarea></label>
@@ -49,10 +52,19 @@ async function viewAdd(backlog) {
     const match = byName.get($name.value.trim().toLowerCase());
     document.getElementById('newfields').style.display = match ? 'none' : '';
     const catId = match ? match.category : document.getElementById('category').value;
-    document.getElementById('pricelbl').textContent = category(catId).kind === 'subscription' ? `Price per year (${curSymbol()})` : `Price paid (${curSymbol()})`;
+    const sub = category(catId).kind === 'subscription';
+    document.getElementById('pricelbl').textContent = sub ? `Price (${curSymbol()})` : `Price paid (${curSymbol()})`;
+    document.getElementById('period').hidden = !sub;
+    // A monthly price is saved as a yearly one; show what that comes to.
+    const hint = document.getElementById('periodhint');
+    const monthly = sub && document.getElementById('period').value === 'month' && Number(document.getElementById('price').value) > 0;
+    hint.hidden = !monthly;
+    if (monthly) hint.textContent = `Saved as ${moneyFmt().nf.format(Math.round(Number(document.getElementById('price').value) * 12))} a year.`;
   };
   $name.addEventListener('input', sync);
   document.getElementById('category').addEventListener('change', sync);
+  document.getElementById('period').addEventListener('change', sync);
+  document.getElementById('price').addEventListener('input', sync);
 
   document.getElementById('f').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -64,6 +76,7 @@ async function viewAdd(backlog) {
     const match = byName.get(name.toLowerCase());
     const body = {
       pricePaid: document.getElementById('price').value,
+      pricePeriod: document.getElementById('period').hidden ? undefined : document.getElementById('period').value,
       purchasedAt: document.getElementById('date').value,
       returnWindowDays: document.getElementById('ret').value,
       warrantyMonths: document.getElementById('war').value,
@@ -196,7 +209,7 @@ async function viewItem(id) {
   document.getElementById('addreceipt')?.addEventListener('change', async (e) => {
     const f = e.target.files[0];
     if (!f) return;
-    try { await api(`/items/${i.id}/receipt`, { method: 'POST', body: { receipt: await shrinkImage(f) } }); toast('Receipt saved. Your answers now count double.'); viewItem(id); }
+    try { await api(`/items/${i.id}/receipt`, { method: 'POST', body: { receipt: await shrinkImage(f) } }); toast('Receipt saved. Your answers now count in full.'); viewItem(id); }
     catch (ex) { toast(ex.message); }
   });
   document.getElementById('del').addEventListener('click', async () => {

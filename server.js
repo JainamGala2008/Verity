@@ -10,7 +10,7 @@ const { seedStories } = require('./lib/seed-stories');
 const { importJson } = require('./lib/import-json');
 const { seed, DEMO_VERSION } = require('./lib/seed');
 const { clientIp } = require('./lib/client-ip');
-const { hasLink, LINK_MESSAGE } = require('./lib/links');
+const { promoProblem } = require('./lib/links');
 const { CATEGORIES, getCategory } = require('./lib/categories');
 const { DAY, CHECKPOINTS, checkpointState } = require('./lib/checkpoints');
 const { productCard, productSummary, indexDb } = require('./lib/aggregate');
@@ -37,7 +37,7 @@ const now = () => Date.now();
 const newId = () => crypto.randomUUID();
 const cleanText = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 // Text other people will see: the same, but links are refused (see lib/links.js).
-const publicText = (v, max) => { const t = cleanText(v, max); if (t && hasLink(t)) bad(LINK_MESSAGE); return t; };
+const publicText = (v, max) => { const t = cleanText(v, max); const promo = t && promoProblem(t); if (promo) bad(promo); return t; };
 const oneOf = (v, list, name) => { if (!list.includes(v)) bad(`Invalid ${name}`); return v; };
 
 function readBody(req, limit = 3 * 1024 * 1024) {
@@ -202,15 +202,22 @@ function createApp(options = {}) {
     return webpush.send(sub, data, { vapid, subject: vapidSubject, ...(fetchImpl ? { fetchImpl } : {}) });
   }
 
+  // Receipt files are named by their content, so the same photo always gets the same name. One
+  // receipt can cover several things you bought together, but a photo already proving someone
+  // else's purchase is refused: passing one receipt around a set of accounts doesn't verify them.
+  // (Only the exact same file is caught; an edited or re-photographed receipt isn't.)
   function saveReceipt(userId, dataUrl) {
     const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl || '');
     if (!m) bad('Receipt must be a JPEG, PNG or WebP image');
-    const file = `${newId()}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`;
+    const bytes = Buffer.from(m[2], 'base64');
+    const file = `r-${crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 32)}.${m[1] === 'jpeg' ? 'jpg' : m[1]}`;
+    if (repo.receiptOtherOwners(userId, file).length) bad('This receipt photo already proves a purchase on another account, so it can\'t verify this one.');
     fs.mkdirSync(path.join(RECEIPT_DIR, userId), { recursive: true });
-    fs.writeFileSync(receiptPath(userId, file), Buffer.from(m[2], 'base64'));
+    fs.writeFileSync(receiptPath(userId, file), bytes);
     return file;
   }
-  const removeReceipt = (userId, file) => { if (file) fs.rmSync(receiptPath(userId, file), { force: true }); };
+  // Removes a receipt file once none of this owner's things use it any more.
+  const removeReceipt = (userId, file) => { if (file && !repo.receiptInUse(userId, file)) fs.rmSync(receiptPath(userId, file), { force: true }); };
 
   // Photos and videos owners add to their posts: media/<userId>/<file>. Sample media ships in public/samples.
   const MEDIA_DIR = path.join(dataDir, 'media');
@@ -280,13 +287,16 @@ function createApp(options = {}) {
     if (purchased < now() - 15 * 365 * DAY) bad('Purchase date is too far back');
     if (dryRun && !publicText((body.newProduct || {}).name, 120)) bad('Product name is required');
     if (dryRun) publicText((body.newProduct || {}).brand, 60);
+    if (body.pricePeriod != null && body.pricePeriod !== 'month' && body.pricePeriod !== 'year') bad('Price period must be month or year');
     const product = dryRun ? null : findOrCreateProduct(body);
+    // Memberships and apps are stored as a yearly price; a monthly price is turned into one.
+    const yearly = body.pricePeriod === 'month' && product && getCategory(product.category).kind === 'subscription' ? 12 : 1;
     const receipt = !dryRun && body.receipt ? saveReceipt(userId, body.receipt) : null;
     return {
       id: newId(),
       userId,
       productId: product ? product.id : null,
-      pricePaid: Math.round(pricePaid),
+      pricePaid: Math.round(pricePaid * yearly),
       purchasedAt: new Date(purchased).toISOString(),
       addedAt: new Date().toISOString(),
       returnWindowDays: Math.max(0, Math.min(365, Number(body.returnWindowDays) || 0)),
@@ -586,7 +596,7 @@ function createApp(options = {}) {
       const file = saveReceipt(ME, body.receipt);
       repo.setItemReceipt(item.id, file);
       removeReceipt(ME, item.receipt);
-      changed(); // verified answers count double
+      changed(); // answers without a receipt count half
       return send(res, 200, { ok: true });
     }
 
